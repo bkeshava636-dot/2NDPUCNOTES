@@ -13,4 +13,4 @@ Disallow: /checkout
 Disallow: /payment-success
 Disallow: /my-purchases
 
-Sitemap: https://2ndpucnotes.vercel.app/sitemap.xml
+Sitemap: https://2ndpuc.in/sitemap.xml

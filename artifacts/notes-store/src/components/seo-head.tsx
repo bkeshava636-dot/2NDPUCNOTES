@@ -49,7 +49,7 @@ export function SeoHead({ title, description, keywords, canonicalPath }: SeoProp
     // 5. Compute normalized canonical URL
     const rawPath = canonicalPath || (typeof window !== "undefined" ? window.location.pathname : "/");
     const cleanPath = rawPath === "/" ? "/" : `/${rawPath.replace(/^\/+|\/+$/g, "")}`;
-    const fullUrl = `https://2ndpucnotes.vercel.app${cleanPath}`;
+    const fullUrl = `https://2ndpuc.in${cleanPath}`;
 
     let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonicalLink) {
