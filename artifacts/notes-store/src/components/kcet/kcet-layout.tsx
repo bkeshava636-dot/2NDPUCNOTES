@@ -44,20 +44,9 @@ export function KcetLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#f8fafc] dark:bg-[#050814] text-[#0f172a] dark:text-slate-100 antialiased selection:bg-sky-500/20 selection:text-sky-900 dark:selection:bg-cyan-500/30 dark:selection:text-cyan-200 relative transition-colors">
-      {/* Subtle Ambient Grid Background (Light & Dark aware) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 opacity-40 dark:opacity-20"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(14,165,233,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(99,102,241,0.06) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-
+    <div className="min-h-[100dvh] flex flex-col bg-[#F7F8FA] dark:bg-[#0B0F19] text-[#14213D] dark:text-[#F1F5F9] antialiased selection:bg-[#eff6ff] dark:selection:bg-[#1C2638] selection:text-[#2F5BEA] dark:selection:text-[#60A5FA] relative transition-colors">
       {/* Sticky Header */}
-      <header className="sticky top-0 z-50 w-full border-b border-[#e2e8f0] dark:border-cyan-500/20 bg-white/95 dark:bg-[#060a19]/95 backdrop-blur-md shadow-2xs dark:shadow-[0_4px_24px_rgba(6,182,212,0.08)] transition-colors">
+      <header className="sticky top-0 z-50 w-full border-b border-[#E2E8F0] dark:border-[#293548] bg-white dark:bg-[#0B0F19] shadow-2xs transition-colors">
         <div className="container max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-15 flex items-center justify-between gap-2">
           {/* Top-Left: Mode Toggle Switch + KCET Arena Brand */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">

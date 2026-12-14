@@ -3,14 +3,17 @@ import { HomeFaqAndGuide } from "@/components/home-faq-and-guide";
 import { PucUpdatesFeed } from "@/components/puc-updates-feed";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
-import { useListSections, useListCards, listCards } from "@workspace/api-client-react";
+import { Card as CardType, useListSections, useListCards, listCards } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CardItem } from "@/components/card-item";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { FileRow, FileRowSkeleton, ListEmptyState, ListErrorState } from "@/components/ui/file-row";
+import { FreePdfPreviewDialog } from "@/components/free-pdf-preview-dialog";
+import { formatRupees } from "@/lib/utils";
+import { getResourceTypeDisplayName, getSubjectDisplayName } from "@/lib/site-navigation";
 import {
   Search,
-  BookOpen,
   MessageCircle,
   ArrowRight,
   X,
@@ -54,8 +57,9 @@ export default function Home() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const { data: sections, isLoading: sectionsLoading } = useListSections();
-  const { data: searchResults, isLoading: searchLoading } = useListCards(
+  const [previewCard, setPreviewCard] = useState<CardType | null>(null);
+  const { data: sections, isLoading: sectionsLoading, isError: sectionsError, refetch: refetchSections } = useListSections();
+  const { data: searchResults, isLoading: searchLoading, isError: searchError, refetch: refetchSearch } = useListCards(
     submitted ? { search: submitted } : undefined,
     {
       query: {
@@ -128,7 +132,7 @@ export default function Home() {
   });
 
   return (
-    <div className="flex flex-col bg-white dark:bg-[#0B0F19]">
+    <div className="flex flex-col bg-[#F7F8FA] dark:bg-[#0B0F19]">
       <SeoHead
         title={t(
           "2PUC — Karnataka 2nd PUC Science Notes, Blueprints, PYQs & Practical Manuals 2026",
@@ -141,16 +145,16 @@ export default function Home() {
         keywords="2nd puc notes, karnataka 2nd puc science notes, 2nd puc physics notes pdf, 2nd puc chemistry passing package 2026, 2nd puc biology lab manual, 2nd puc maths blueprint 2026, 2nd puc practical records, 2nd puc pyq, kseab model question papers"
         canonicalPath="/"
       />
-      {/* ── Hero Section ── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#f8fafc] via-white to-white dark:from-[#0B0F19] dark:via-[#0F1524] dark:to-[#0B0F19] border-b border-[#e2e8f0]/70 dark:border-[#293548]/80 pt-7 pb-8 sm:pt-11 sm:pb-12 px-4">
+      {/* ── 1. Search Hero Section ── */}
+      <section className="relative bg-white dark:bg-[#151D2E] border-b border-[#E2E8F0] dark:border-[#293548] pt-8 pb-8 sm:pt-12 sm:pb-12 px-4">
         <div className="max-w-2xl mx-auto text-center">
           {/* Main 2PUC Brand Heading */}
-          <div className="inline-flex flex-col items-center gap-2 mb-5">
-            <h1 className="text-4xl sm:text-5xl font-black text-[#0f172a] dark:text-[#F1F5F9] tracking-tight select-none inline-flex items-baseline justify-center">
-              <span className="text-[#2563eb] dark:text-[#818CF8]">2</span>
+          <div className="inline-flex flex-col items-center gap-2 mb-6">
+            <h1 className="text-4xl sm:text-5xl font-black text-[#14213D] dark:text-[#F1F5F9] tracking-tight select-none inline-flex items-baseline justify-center">
+              <span className="text-[#2F5BEA] dark:text-[#60A5FA]">2</span>
               <span>PUC</span>
             </h1>
-            <p className="text-xs sm:text-sm font-medium text-[#64748b] dark:text-[#A1AEC2]">
+            <p className="text-[13px] sm:text-base font-medium text-[#475569] dark:text-[#94A3B8]">
               {t(
                 "Karnataka 2nd PUC Notes, Blueprints & Model Papers",
                 "ಕರ್ನಾಟಕ ದ್ವಿತೀಯ ಪಿಯುಸಿ ನೋಟ್ಸ್, ಬ್ಲೂಪ್ರಿಂಟ್ & ಮಾದರಿ ಪತ್ರಿಕೆಗಳು"
@@ -161,15 +165,15 @@ export default function Home() {
           {/* Search Form */}
           <form
             onSubmit={handleSearch}
-            className="relative max-w-xl mx-auto flex items-center bg-white dark:bg-[#151D2E] rounded-2xl border border-[#cbd5e1]/90 dark:border-[#293548] p-1.5 shadow-sm focus-within:border-[#2563eb] dark:focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-[#2563eb]/10 dark:focus-within:ring-[#818CF8]/15 transition-all"
+            className="relative max-w-xl mx-auto flex items-center bg-[#F7F8FA] dark:bg-[#0B0F19] rounded-xl border border-[#CBD5E1] dark:border-[#293548] p-1.5 shadow-2xs focus-within:border-[#2F5BEA] dark:focus-within:border-[#60A5FA] focus-within:ring-2 focus-within:ring-[#2F5BEA]/20 transition-all"
           >
-            <div className="pl-3 sm:pl-3.5 text-[#94a3b8] dark:text-[#64748b]">
+            <div className="pl-3 sm:pl-3.5 text-[#64748B] dark:text-[#94A3B8]">
               <Search className="h-4 w-4" />
             </div>
             <Input
               id="home-search-input"
               ref={searchInputRef}
-              className="bg-transparent text-[#0f172a] dark:text-[#F1F5F9] placeholder:text-[#94a3b8] dark:placeholder:text-[#8291A8] border-0 focus-visible:ring-0 focus-visible:ring-offset-0 h-11 text-sm sm:text-base shadow-none font-medium"
+              className="bg-transparent text-[#14213D] dark:text-[#F1F5F9] placeholder:text-[#64748B] dark:placeholder:text-[#94A3B8] border-0 focus-visible:ring-0 focus-visible:ring-offset-0 h-11 text-base shadow-none font-medium"
               placeholder={t("Search by subject, chapter, or question bank...", "ವಿಷಯ, ಅಧ್ಯಾಯ ಅಥವಾ ಪ್ರಶ್ನೆ ಕೋಶ ಹುಡುಕಿ...")}
               value={search}
               onChange={(e) => {
@@ -181,7 +185,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="p-1 text-[#94a3b8] hover:text-[#475569] dark:hover:text-[#F1F5F9] transition-colors mr-1"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#14213D] dark:hover:text-[#F1F5F9] transition-colors"
                 aria-label="Clear search text"
               >
                 <X className="h-4 w-4" />
@@ -189,131 +193,143 @@ export default function Home() {
             )}
             <Button
               type="submit"
-              size="sm"
-              className="shrink-0 rounded-lg px-4 sm:px-6 h-9 text-xs sm:text-sm font-semibold bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#818CF8] dark:hover:bg-[#6366F1] dark:text-[#0B0F19] dark:font-bold text-white shadow-2xs transition-all"
+              className="shrink-0 rounded-lg px-5 min-h-[44px] h-11 text-[13px] sm:text-sm font-semibold bg-[#2F5BEA] hover:bg-[#244BC5] text-white shadow-2xs transition-colors"
             >
               {t("Search", "ಹುಡುಕಿ")}
             </Button>
           </form>
 
-          {/* Quick Access Chips */}
-          <div className="flex items-center sm:justify-center gap-1.5 mt-3 sm:mt-4 text-xs overflow-x-auto scrollbar-none pb-1 flex-nowrap sm:flex-wrap">
-            <span className="text-[11px] font-semibold text-[#64748b] dark:text-[#A1AEC2] mr-1 hidden sm:inline">
+          {/* Quick Access Chips (horizontally scrollable on mobile) */}
+          <div className="flex items-center sm:justify-center gap-2 mt-4 overflow-x-auto scrollbar-none pb-1 flex-nowrap sm:flex-wrap">
+            <span className="text-[13px] font-medium text-[#475569] dark:text-[#94A3B8] mr-1 hidden sm:inline shrink-0">
               {t("Quick jump:", "ತ್ವರಿತ ಆಯ್ಕೆ:")}
             </span>
             {SCIENCE_SUBJECTS.map((subj) => (
-              <button
+              <Chip
                 key={subj.slug}
-                type="button"
+                active={submitted.toLowerCase() === subj.name.toLowerCase()}
                 onClick={() => handleChipSearch(subj.name)}
-                className="px-3 py-1 rounded-full bg-white dark:bg-[#151D2E] hover:bg-[#eff6ff] dark:hover:bg-[#1C2638] text-[#334155] dark:text-[#A1AEC2] hover:text-[#2563eb] dark:hover:text-[#F1F5F9] border border-[#cbd5e1] dark:border-[#293548] hover:border-[#bfdbfe] dark:hover:border-[#818CF8]/40 text-xs font-medium transition-all shadow-2xs active:scale-95 shrink-0"
               >
                 {language === "kn" ? subj.kannadaName : subj.name}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
       </section>
 
       {/* ── Main Content Area ── */}
-      <div className="max-w-5xl mx-auto w-full px-4 py-6 sm:py-10 flex flex-col gap-8 sm:gap-12">
+      <div className="max-w-5xl mx-auto w-full px-4 py-8 sm:py-12 flex flex-col gap-10 sm:gap-12">
         {/* Search Results */}
         {submitted && (
-          <section className="scroll-mt-20">
-            <div className="flex items-center justify-between mb-5 border-b border-[#e2e8f0] dark:border-[#293548] pb-3">
-              <h2 className="text-lg sm:text-xl font-bold text-[#0f172a] dark:text-[#F1F5F9]">
+          <section className="scroll-mt-20 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#293548] pb-3">
+              <h2 className="text-lg sm:text-xl font-bold text-[#14213D] dark:text-[#F1F5F9]">
                 {t("Results for", "ಫಲಿತಾಂಶಗಳು:")} "{submitted}"
               </h2>
               <Button
                 variant="ghost"
-                size="sm"
                 onClick={handleClearSearch}
-                className="text-[#2563eb] dark:text-[#818CF8] hover:text-[#1d4ed8] dark:hover:text-[#a5b4fc] text-xs font-semibold"
+                className="min-h-[44px] text-[#2F5BEA] dark:text-[#60A5FA] text-[13px] font-semibold"
               >
                 {t("Clear", "ರದ್ದುಮಾಡಿ")}
               </Button>
             </div>
             {searchLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-64 rounded-xl" />
-                ))}
-              </div>
+              <FileRowSkeleton count={4} />
+            ) : searchError ? (
+              <ListErrorState
+                title={t("Unable to search materials", "ಹುಡುಕಾಟ ವಿಫಲವಾಗಿದೆ")}
+                onRetry={() => refetchSearch()}
+              />
             ) : searchResults?.length === 0 ? (
-              <div className="text-center py-16 bg-[#f8fafc] dark:bg-[#151D2E] border border-[#e2e8f0] dark:border-[#293548] rounded-xl p-8">
-                <BookOpen className="h-9 w-9 text-[#94a3b8] mx-auto mb-2" />
-                <p className="text-[#64748b] dark:text-[#A1AEC2] font-medium text-sm">
-                  {t(
-                    "No study materials found for this search. Try searching by subject or chapter name.",
-                    "ಯಾವುದೇ ಫಲಿತಾಂಶ ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ವಿಷಯ ಅಥವಾ ಅಧ್ಯಾಯವನ್ನು ಹುಡುಕಿ."
-                  )}
-                </p>
-                <div className="flex justify-center gap-2 mt-4">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleChipSearch("Physics")}
-                    className="text-xs"
-                  >
-                    Physics
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleChipSearch("Chemistry")}
-                    className="text-xs"
-                  >
-                    Chemistry
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleChipSearch("Mathematics")}
-                    className="text-xs"
-                  >
-                    Mathematics
-                  </Button>
-                </div>
-              </div>
+              <ListEmptyState
+                title={t("No materials found", "ಯಾವುದೇ ಫಲಿತಾಂಶ ಕಂಡುಬಂದಿಲ್ಲ")}
+                description={t(
+                  "Try searching by subject or chapter name, or clear the search.",
+                  "ಬೇರೆ ವಿಷಯ ಅಥವಾ ಅಧ್ಯಾಯವನ್ನು ಹುಡುಕಿ."
+                )}
+                action={
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Chip onClick={() => handleChipSearch("Physics")}>Physics</Chip>
+                    <Chip onClick={() => handleChipSearch("Chemistry")}>Chemistry</Chip>
+                    <Chip onClick={() => handleChipSearch("Mathematics")}>Mathematics</Chip>
+                  </div>
+                }
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {searchResults?.map((card) => (
-                  <CardItem key={card.id} card={card} />
-                ))}
+              <div className="grid grid-cols-1 gap-3">
+                {searchResults?.map((card) => {
+                  const hasDiscount = Boolean(
+                    !card.isFree &&
+                    card.discountPricePaise &&
+                    card.discountPricePaise < card.pricePaise
+                  );
+                  return (
+                    <FileRow
+                      key={card.id}
+                      title={card.title}
+                      subject={card.subject}
+                      typeLabel={getResourceTypeDisplayName(card.resourceType, language === "kn")}
+                      year={card.semester || card.subtype}
+                      priceLabel={
+                        card.isFree
+                          ? t("Free", "ಉಚಿತ")
+                          : hasDiscount
+                          ? formatRupees(card.discountPricePaise!)
+                          : formatRupees(card.pricePaise)
+                      }
+                      originalPriceLabel={hasDiscount ? formatRupees(card.pricePaise) : null}
+                      isFree={card.isFree}
+                      href={`/card/${card.id}`}
+                      onView={
+                        card.isFree && card.pdfFileKey
+                          ? () => setPreviewCard(card)
+                          : undefined
+                      }
+                      viewLabel={t("View", "ನೋಡಿ")}
+                      downloadLabel={t("Download", "ಡೌನ್‌ಲೋಡ್")}
+                      primaryActionLabel={t("Buy", "ಖರೀದಿಸಿ")}
+                    />
+                  );
+                })}
               </div>
             )}
           </section>
         )}
 
-        {/* ── Official KSEAB 2nd PUC News & Updates (Last 30 Days) ── */}
-        {!submitted && <PucUpdatesFeed />}
-
-        {/* ── PART 1: Browse by Subject ── */}
+        {/* ── 2. Subjects ── */}
         {!submitted && (
-          <section id="browse-by-subject" className="space-y-5 scroll-mt-20">
-            <div className="flex items-end justify-between border-b border-[#eef2f6] dark:border-[#293548] pb-2.5">
-              <h2 className="text-lg sm:text-xl font-bold text-[#0f172a] dark:text-[#F1F5F9] tracking-tight">
+          <section id="browse-by-subject" className="space-y-6 scroll-mt-20">
+            <div className="flex items-end justify-between border-b border-[#E2E8F0] dark:border-[#293548] pb-3">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#14213D] dark:text-[#F1F5F9] tracking-tight">
                 {t("Subjects", "ವಿಷಯಗಳು")}
               </h2>
-              <span className="text-[11px] font-medium text-[#64748b] dark:text-[#A1AEC2]">
+              <span className="text-[13px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 {t("NCERT & KSEAB Aligned", "ಪಠ್ಯಕ್ರಮ ಆಧಾರಿತ")}
               </span>
             </div>
 
-            {/* A. Science Subjects (5 items balanced on grid) */}
-            <div className="space-y-2.5">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#2563eb] dark:text-[#818CF8]">
+            {sectionsError ? (
+              <ListErrorState
+                title={t("Unable to load subjects", "ವಿಷಯಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ")}
+                onRetry={() => refetchSections()}
+              />
+            ) : (
+              <>
+            {/* A. Science Subjects */}
+            <div className="space-y-3">
+              <span className="inline-block text-[13px] font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
                 {t("Science", "ವಿಜ್ಞಾನ")}
               </span>
 
               {sectionsLoading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <Skeleton key={i} className="h-22 rounded-2xl" />
+                    <Skeleton key={i} className="h-24 rounded-xl" />
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                   {scienceSections.map((subj) => {
                     const Icon = subj.icon;
                     const theme = subj.theme;
@@ -357,18 +373,18 @@ export default function Home() {
 
             {/* B. Languages (4 items balanced in 4 columns) */}
             <div className="space-y-2.5 pt-1">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#6d28d9] dark:text-[#a78bfa]">
+              <span className="inline-block text-[13px] font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
                 {t("Languages", "ಭಾಷೆಗಳು")}
               </span>
 
               {sectionsLoading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {[1, 2, 3, 4].map((i) => (
-                    <Skeleton key={i} className="h-22 rounded-2xl" />
+                    <Skeleton key={i} className="h-24 rounded-xl" />
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {languageSections.map((subj) => {
                     const Icon = subj.icon;
                     const theme = subj.theme;
@@ -409,22 +425,24 @@ export default function Home() {
                 </div>
               )}
             </div>
+              </>
+            )}
           </section>
         )}
 
-        {/* ── PART 2: Browse by Resource Type (Compact Premium Tiles) ── */}
+        {/* ── 3. Study Formats ── */}
         {!submitted && (
           <section id="resource-types" className="space-y-4 scroll-mt-20">
-            <div className="flex items-end justify-between border-b border-[#eef2f6] dark:border-[#293548] pb-2.5">
-              <h2 className="text-lg sm:text-xl font-bold text-[#0f172a] dark:text-[#F1F5F9] tracking-tight">
+            <div className="flex items-end justify-between border-b border-[#E2E8F0] dark:border-[#293548] pb-3">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#14213D] dark:text-[#F1F5F9] tracking-tight">
                 {t("Study Formats", "ಸಂಪನ್ಮೂಲ ಪ್ರಕಾರಗಳು")}
               </h2>
-              <span className="text-[11px] font-medium text-[#64748b] dark:text-[#A1AEC2]">
+              <span className="text-[13px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 {RESOURCE_CATEGORIES.length} {t("Categories", "ವಿಭಾಗಗಳು")}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {RESOURCE_CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 return (
@@ -450,7 +468,7 @@ export default function Home() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-bold text-xs sm:text-sm text-[#0f172a] dark:text-[#F1F5F9] group-hover:text-[#2563eb] dark:group-hover:text-[#818CF8] transition-colors leading-snug break-words">
+                        <h3 className="font-semibold text-[15px] text-[#14213D] dark:text-[#F1F5F9] group-hover:text-[#2F5BEA] dark:group-hover:text-[#60A5FA] transition-colors leading-snug break-words">
                           {language === "kn" ? cat.kannadaTitle : cat.title}
                         </h3>
                         <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#94a3b8] group-hover:text-[#2563eb] dark:group-hover:text-[#818CF8] group-hover:translate-x-0.5 transition-all" />
@@ -463,48 +481,82 @@ export default function Home() {
           </section>
         )}
 
-        {/* ── PART 3: Featured Resources ── */}
+        {/* ── Official KSEAB 2nd PUC News & Updates (Last 30 Days) ── */}
+        {!submitted && <PucUpdatesFeed />}
+
+        {/* ── Featured Resources ── */}
         {!submitted && Array.isArray(featuredCards) && featuredCards.length > 0 && (
           <section className="space-y-4 scroll-mt-20">
-            <div className="border-b border-[#eef2f6] dark:border-[#293548] pb-3 flex items-center justify-between">
+            <div className="border-b border-[#E2E8F0] dark:border-[#293548] pb-3 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <h2 className="text-xl sm:text-2xl font-bold text-[#0f172a] dark:text-[#F1F5F9] tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#14213D] dark:text-[#F1F5F9] tracking-tight">
                   {t("Featured Resources", "ಪ್ರಮುಖ ಸಂಪನ್ಮೂಲಗಳು")}
                 </h2>
-                <span className="bg-[#fef3c7] dark:bg-amber-950/40 text-[#92400e] dark:text-amber-300 border border-[#fde68a] dark:border-amber-800/50 text-xs font-semibold px-2 py-0.5 rounded-md flex items-center gap-1">
-                  <TrendingUp className="h-3 w-3" />
-                  <span>{t("Trending", "ಟ್ರೆಂಡಿಂಗ್")}</span>
+                <span className="bg-white dark:bg-[#151D2E] text-[#475569] dark:text-[#CBD5E1] border border-[#E2E8F0] dark:border-[#293548] text-[13px] font-medium px-2.5 py-0.5 rounded-md flex items-center gap-1">
+                  <TrendingUp className="h-3.5 w-3.5 text-[#2F5BEA] dark:text-[#60A5FA]" />
+                  <span>{t("Popular", "ಜನಪ್ರಿಯ")}</span>
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {featuredCards.slice(0, 6).map((card) => (
-                <CardItem key={card.id} card={card} />
-              ))}
+            <div className="grid grid-cols-1 gap-3">
+              {featuredCards.slice(0, 6).map((card) => {
+                const hasDiscount = Boolean(
+                  !card.isFree &&
+                  card.discountPricePaise &&
+                  card.discountPricePaise < card.pricePaise
+                );
+                return (
+                  <FileRow
+                    key={card.id}
+                    title={card.title}
+                    subject={card.subject}
+                    typeLabel={getResourceTypeDisplayName(card.resourceType, language === "kn")}
+                    year={card.semester || card.subtype}
+                    priceLabel={
+                      card.isFree
+                        ? t("Free", "ಉಚಿತ")
+                        : hasDiscount
+                        ? formatRupees(card.discountPricePaise!)
+                        : formatRupees(card.pricePaise)
+                    }
+                    originalPriceLabel={hasDiscount ? formatRupees(card.pricePaise) : null}
+                    isFree={card.isFree}
+                    href={`/card/${card.id}`}
+                    onView={
+                      card.isFree && card.pdfFileKey
+                        ? () => setPreviewCard(card)
+                        : undefined
+                    }
+                    viewLabel={t("View", "ನೋಡಿ")}
+                    downloadLabel={t("Download", "ಡೌನ್‌ಲೋಡ್")}
+                    primaryActionLabel={t("Buy", "ಖರೀದಿಸಿ")}
+                  />
+                );
+              })}
             </div>
           </section>
         )}
 
 
-        {/* ── PART 4: Academic Blueprint & FAQs ── */}
+        {/* ── 4. Exam Pattern & FAQs ── */}
         {!submitted && <HomeFaqAndGuide />}
 
-        {/* ── PART 5: Community & Telegram Banner ── */}
-        <section className="bg-gradient-to-r from-[#eff6ff] via-[#f0f9ff] to-[#f8fafc] dark:from-[#111827] dark:via-[#151D2E] dark:to-[#111827] border border-[#dbeafe] dark:border-[#293548] rounded-xl p-5 sm:p-6 shadow-2xs mb-4 sm:mb-6">
+        {/* ── Compact Support / Community Banner (away from download buttons) ── */}
+        <section className="bg-white dark:bg-[#151D2E] border border-[#E2E8F0] dark:border-[#293548] rounded-xl p-4 sm:p-5 shadow-2xs mb-4 sm:mb-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-[#1C2638] text-[#2563eb] dark:text-[#818CF8] border border-[#bfdbfe] dark:border-[#293548] shadow-2xs">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F7F8FA] dark:bg-[#1C2638] text-[#2F5BEA] dark:text-[#60A5FA] border border-[#E2E8F0] dark:border-[#293548]">
                 <MessageCircle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-bold text-[#0f172a] dark:text-[#F1F5F9] text-sm sm:text-base">
+                <h3 className="font-semibold text-[#14213D] dark:text-[#F1F5F9] text-sm sm:text-base">
                   {t("Need help or have questions?", "ಸಹಾಯ ಬೇಕೇ ಅಥವಾ ಪ್ರಶ್ನೆಗಳಿವೆಯೇ?")}
                 </h3>
-                <p className="text-[#64748b] dark:text-[#A1AEC2] text-xs sm:text-sm mt-0.5">
+                <p className="text-[#475569] dark:text-[#94A3B8] text-[13px] mt-0.5">
                   {t(
-                    "Reach out on Telegram for prompt student support, study discussion, and updates",
-                    "ತ್ವರಿತ ಸಹಾಯ ಮತ್ತು ನವೀಕರಣಗಳಿಗಾಗಿ ನಮ್ಮ ಟೆಲಿಗ್ರಾಂ ಗುಂಪಿಗೆ ಸೇರಿ"
+                    "Reach out on Telegram for student support and updates",
+                    "ತ್ವರಿತ ಸಹಾಯ ಮತ್ತು ನವೀಕರಣಗಳಿಗಾಗಿ ಟೆಲಿಗ್ರಾಂ ಗುಂಪಿಗೆ ಸೇರಿ"
                   )}
                 </p>
               </div>
@@ -516,16 +568,24 @@ export default function Home() {
               className="shrink-0 w-full sm:w-auto"
             >
               <Button
-                size="sm"
-                className="w-full sm:w-auto gap-2 px-4 h-9 font-semibold text-xs rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#818CF8] dark:hover:bg-[#6366F1] text-white shadow-2xs transition-all"
+                variant="outline"
+                className="w-full sm:w-auto gap-2 px-4 min-h-[44px] h-11 font-semibold text-[13px] rounded-lg border-[#CBD5E1] dark:border-[#293548] text-[#14213D] dark:text-[#F1F5F9] hover:bg-[#F7F8FA] dark:hover:bg-[#1C2638]"
               >
-                <MessageCircle className="h-3.5 w-3.5" />
+                <MessageCircle className="h-4 w-4 text-[#2F5BEA] dark:text-[#60A5FA]" />
                 <span>{t("Join 2PUC Community", "ಟೆಲಿಗ್ರಾಂನಲ್ಲಿ ಸಂಪರ್ಕಿಸಿ")}</span>
               </Button>
             </a>
           </div>
         </section>
       </div>
+
+      {previewCard && (
+        <FreePdfPreviewDialog
+          card={previewCard}
+          open={Boolean(previewCard)}
+          onOpenChange={(open) => !open && setPreviewCard(null)}
+        />
+      )}
     </div>
   );
 }

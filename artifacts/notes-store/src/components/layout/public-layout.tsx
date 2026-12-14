@@ -59,7 +59,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-white dark:bg-[#0B0F19] text-[#0f172a] dark:text-[#F1F5F9] antialiased selection:bg-[#eff6ff] dark:selection:bg-[#1C2638] selection:text-[#1d4ed8] dark:selection:text-[#818CF8] transition-colors">
+    <div className="min-h-[100dvh] flex flex-col bg-[#F7F8FA] dark:bg-[#0B0F19] text-[#14213D] dark:text-[#F1F5F9] antialiased selection:bg-[#eff6ff] dark:selection:bg-[#1C2638] selection:text-[#2F5BEA] dark:selection:text-[#60A5FA] transition-colors">
       {/* 
         Sticky header with 100% solid background (bg-white) and no semi-transparent backdrop blur, 
         eliminating any blurred ghost text artifacts from content scrolling beneath it.

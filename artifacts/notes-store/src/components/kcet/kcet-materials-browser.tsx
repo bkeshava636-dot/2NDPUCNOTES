@@ -11,7 +11,8 @@ import { KcetDynamicIcon } from "@/components/kcet/kcet-icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Chip } from "@/components/ui/chip";
+import { FileRow, FileRowSkeleton, ListEmptyState, ListErrorState } from "@/components/ui/file-row";
 import {
   Dialog,
   DialogContent,
@@ -192,6 +193,8 @@ interface KcetMaterialsBrowserProps {
   externalSearch?: string;
   hideSearchInput?: boolean;
   isLoading?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
   searchPlaceholder?: string;
   emptyTitle?: string;
   emptyDescription?: string;
@@ -211,6 +214,8 @@ export function KcetMaterialsBrowser({
   externalSearch,
   hideSearchInput = false,
   isLoading = false,
+  isError = false,
+  onRetry,
   searchPlaceholder = "Search chapters, topics, years...",
   emptyTitle,
   emptyDescription,
@@ -317,40 +322,30 @@ export function KcetMaterialsBrowser({
 
       {/* Optional Subject Pills (shown on Category pages or combined search) */}
       {!lockedSubject && subjects.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-          <button
-            type="button"
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-nowrap">
+          <Chip
+            active={selectedSubject === "all"}
             onClick={() => {
               setSelectedSubject("all");
               setSelectedChapter("all");
             }}
-            className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-              selectedSubject === "all"
-                ? "bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-cyan-500 dark:to-blue-600 text-white border-sky-600 dark:border-cyan-400 shadow-xs"
-                : "bg-white dark:bg-[#090f24] text-[#475569] dark:text-slate-300 border-[#e2e8f0] dark:border-slate-800 hover:border-sky-300 dark:hover:border-cyan-500/40 hover:text-[#0f172a] dark:hover:text-white"
-            }`}
           >
             All Subjects
-          </button>
+          </Chip>
           {subjects.map((sub) => {
             const isActive = selectedSubject.toLowerCase() === sub.name.toLowerCase();
             return (
-              <button
+              <Chip
                 key={sub.id}
-                type="button"
+                active={isActive}
                 onClick={() => {
                   setSelectedSubject(isActive ? "all" : sub.name);
                   setSelectedChapter("all");
                 }}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  isActive
-                    ? "bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-cyan-500 dark:to-blue-600 text-white border-sky-600 dark:border-cyan-400 shadow-xs"
-                    : "bg-white dark:bg-[#090f24] text-[#475569] dark:text-slate-300 border-[#e2e8f0] dark:border-slate-800 hover:border-sky-300 dark:hover:border-cyan-500/40 hover:text-[#0f172a] dark:hover:text-white"
-                }`}
               >
-                <KcetDynamicIcon name={sub.iconName} className="h-3.5 w-3.5" />
+                <KcetDynamicIcon name={sub.iconName} className="h-4 w-4" />
                 <span>{sub.name}</span>
-              </button>
+              </Chip>
             );
           })}
         </div>
@@ -358,40 +353,30 @@ export function KcetMaterialsBrowser({
 
       {/* Optional Category Pills (shown on Subject pages or combined search) */}
       {!lockedCategory && categories.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-          <button
-            type="button"
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-nowrap">
+          <Chip
+            active={selectedCategory === "all"}
             onClick={() => {
               setSelectedCategory("all");
               setSelectedYear("all");
             }}
-            className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-              selectedCategory === "all"
-                ? "bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-cyan-500 dark:to-violet-600 text-white border-sky-600 dark:border-cyan-400 shadow-xs"
-                : "bg-white dark:bg-[#090f24] text-[#475569] dark:text-slate-300 border-[#e2e8f0] dark:border-slate-800 hover:border-sky-300 dark:hover:border-cyan-500/40 hover:text-[#0f172a] dark:hover:text-white"
-            }`}
           >
             All Categories
-          </button>
+          </Chip>
           {categories.map((cat) => {
             const isActive = selectedCategory.toLowerCase() === cat.name.toLowerCase();
             return (
-              <button
+              <Chip
                 key={cat.id}
-                type="button"
+                active={isActive}
                 onClick={() => {
                   setSelectedCategory(isActive ? "all" : cat.name);
                   setSelectedYear("all");
                 }}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  isActive
-                    ? "bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-cyan-500 dark:to-violet-600 text-white border-sky-600 dark:border-cyan-400 shadow-xs"
-                    : "bg-white dark:bg-[#090f24] text-[#475569] dark:text-slate-300 border-[#e2e8f0] dark:border-slate-800 hover:border-sky-300 dark:hover:border-cyan-500/40 hover:text-[#0f172a] dark:hover:text-white"
-                }`}
               >
-                <KcetDynamicIcon name={cat.iconName} className="h-3.5 w-3.5" />
+                <KcetDynamicIcon name={cat.iconName} className="h-4 w-4" />
                 <span>{cat.name}</span>
-              </button>
+              </Chip>
             );
           })}
         </div>
@@ -399,10 +384,10 @@ export function KcetMaterialsBrowser({
 
       {/* Chapter Dropdown & PYQ Year Pills */}
       {(availableChapters.length > 0 || availableYears.length > 0 || hasSubFilters) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-[#090f24]/80 border border-[#e2e8f0] dark:border-slate-800/90 shadow-2xs">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#64748b] dark:text-slate-400">
-              <Filter className="h-3.5 w-3.5 text-sky-600 dark:text-cyan-400" />
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-[#151D2E] border border-[#E2E8F0] dark:border-[#293548] shadow-2xs">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto min-w-0">
+            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+              <Filter className="h-4 w-4 text-[#2F5BEA] dark:text-[#60A5FA]" />
               <span>Filter:</span>
             </div>
 
@@ -411,7 +396,7 @@ export function KcetMaterialsBrowser({
                 value={selectedChapter}
                 onChange={(e) => setSelectedChapter(e.target.value)}
                 aria-label="Filter by chapter"
-                className="h-8 rounded-lg bg-[#f8fafc] dark:bg-[#050814] border border-[#cbd5e1] dark:border-slate-700 text-xs text-[#0f172a] dark:text-slate-200 px-2.5 focus:outline-none focus:border-sky-500 dark:focus:border-cyan-400"
+                className="min-h-[44px] h-11 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0F19] border border-[#CBD5E1] dark:border-[#293548] text-[13px] text-[#14213D] dark:text-[#F1F5F9] px-3 focus:outline-none focus:border-[#2F5BEA] dark:focus:border-[#60A5FA]"
               >
                 <option value="all">All Chapters / Topics</option>
                 {availableChapters.map((ch) => (
@@ -423,34 +408,22 @@ export function KcetMaterialsBrowser({
             )}
 
             {availableYears.length > 0 && (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-mono text-[#64748b] dark:text-slate-400 flex items-center gap-1 ml-1">
-                  <Calendar className="h-3 w-3 text-indigo-600 dark:text-violet-400" /> Year:
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-nowrap w-full sm:w-auto">
+                <span className="text-[13px] text-[#475569] dark:text-[#94A3B8] flex items-center gap-1 shrink-0">
+                  <Calendar className="h-3.5 w-3.5 text-[#2F5BEA] dark:text-[#60A5FA]" /> Year:
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedYear("all")}
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border transition-colors ${
-                    selectedYear === "all"
-                      ? "bg-indigo-50 dark:bg-violet-500/25 border-indigo-300 dark:border-violet-400 text-indigo-700 dark:text-violet-200"
-                      : "bg-[#f8fafc] dark:bg-[#050814] border-[#e2e8f0] dark:border-slate-800 text-[#64748b] dark:text-slate-400 hover:text-[#0f172a] dark:hover:text-white"
-                  }`}
-                >
+                <Chip size="sm" active={selectedYear === "all"} onClick={() => setSelectedYear("all")}>
                   All
-                </button>
+                </Chip>
                 {availableYears.map((yr) => (
-                  <button
+                  <Chip
                     key={yr}
-                    type="button"
+                    size="sm"
+                    active={selectedYear === String(yr)}
                     onClick={() => setSelectedYear(selectedYear === String(yr) ? "all" : String(yr))}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border transition-colors ${
-                      selectedYear === String(yr)
-                        ? "bg-indigo-50 dark:bg-violet-500/25 border-indigo-300 dark:border-violet-400 text-indigo-700 dark:text-violet-200"
-                        : "bg-[#f8fafc] dark:bg-[#050814] border-[#e2e8f0] dark:border-slate-800 text-[#64748b] dark:text-slate-400 hover:text-[#0f172a] dark:hover:text-white"
-                    }`}
                   >
                     {yr}
-                  </button>
+                  </Chip>
                 ))}
               </div>
             )}
@@ -459,11 +432,10 @@ export function KcetMaterialsBrowser({
           {hasSubFilters && (
             <Button
               variant="ghost"
-              size="sm"
               onClick={resetSubFilters}
-              className="h-7 px-2.5 text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+              className="min-h-[44px] h-11 px-3 text-[13px] text-[#E11D48] dark:text-[#FB7185] hover:bg-rose-50 dark:hover:bg-rose-950/30"
             >
-              <X className="h-3.5 w-3.5 mr-1" />
+              <X className="h-4 w-4 mr-1" />
               Reset Filters
             </Button>
           )}
@@ -471,61 +443,69 @@ export function KcetMaterialsBrowser({
       )}
 
       {/* Result Count */}
-      {!isLoading && (
-        <div className="flex items-center justify-between text-xs text-[#64748b] dark:text-slate-400 font-mono">
+      {!isLoading && !isError && (
+        <div className="flex items-center justify-between text-[13px] text-[#475569] dark:text-[#94A3B8]">
           <span>
-            Showing <strong className="text-[#0f172a] dark:text-white">{filteredMaterials.length}</strong>{" "}
+            Showing <strong className="text-[#14213D] dark:text-[#F1F5F9]">{filteredMaterials.length}</strong>{" "}
             {filteredMaterials.length === 1 ? "material" : "materials"}
           </span>
         </div>
       )}
 
-      {/* Materials Grid */}
+      {/* Compact FileRows List */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Skeleton key={i} className="h-52 rounded-2xl" />
-          ))}
-        </div>
+        <FileRowSkeleton count={5} />
+      ) : isError ? (
+        <ListErrorState
+          title="Unable to load KCET materials"
+          onRetry={onRetry}
+        />
       ) : filteredMaterials.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-sky-300 dark:border-cyan-500/30 bg-white dark:bg-[#080e23]/80 p-8 sm:p-12 text-center space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 dark:bg-cyan-500/10 border border-sky-200 dark:border-cyan-400/30 text-sky-600 dark:text-cyan-400">
-            <FileText className="h-7 w-7" />
-          </div>
-          <div className="space-y-1.5 max-w-md mx-auto">
-            <h3 className="text-lg font-bold text-[#0f172a] dark:text-white">
-              {emptyTitle ||
-                (hasSubFilters ? "No KCET materials match these filters" : "No materials uploaded here yet")}
-            </h3>
-            <p className="text-xs sm:text-sm text-[#64748b] dark:text-slate-400 leading-relaxed">
-              {emptyDescription ||
-                (hasSubFilters
-                  ? "Try clearing your active filter or search term to view available resources."
-                  : "Upload PDFs via the KCET Admin Board or contribute notes & PYQs through Student Contribution.")}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            {hasSubFilters && (
-              <Button
-                onClick={resetSubFilters}
-                variant="outline"
-                className="border-sky-300 dark:border-cyan-500/40 text-sky-700 dark:text-cyan-300 hover:bg-sky-50 dark:hover:bg-cyan-500/10"
-              >
-                Clear Filters
-              </Button>
-            )}
-            <Link href="/kcet/contribute">
-              <Button className="gap-2 bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-cyan-500 dark:to-blue-600 hover:opacity-95 text-white font-bold shadow-xs">
-                <UploadCloud className="h-4 w-4" />
-                Share a KCET PDF
-              </Button>
-            </Link>
-          </div>
-        </div>
+        <ListEmptyState
+          title={emptyTitle || (hasSubFilters ? "No KCET materials match these filters" : "No materials uploaded here yet")}
+          description={
+            emptyDescription ||
+            (hasSubFilters
+              ? "Try clearing your active filter or search term to view available resources."
+              : "Upload PDFs via the KCET Admin Board or contribute notes & PYQs through Student Contribution.")
+          }
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {hasSubFilters && (
+                <Button
+                  onClick={resetSubFilters}
+                  variant="outline"
+                  className="min-h-[44px] h-11 text-[13px]"
+                >
+                  Clear Filters
+                </Button>
+              )}
+              <Link href="/kcet/contribute">
+                <Button className="gap-2 min-h-[44px] h-11 bg-[#2F5BEA] hover:bg-[#244BC5] text-white text-[13px] font-semibold">
+                  <UploadCloud className="h-4 w-4" />
+                  Share a KCET PDF
+                </Button>
+              </Link>
+            </div>
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3">
           {filteredMaterials.map((mat) => (
-            <KcetMaterialCard key={mat.id} material={mat} onPreview={setPreviewMaterial} />
+            <FileRow
+              key={mat.id}
+              title={mat.title}
+              subject={mat.subject}
+              typeLabel={mat.category}
+              year={mat.year}
+              sizeLabel={mat.fileSizeKb ? `${(mat.fileSizeKb / 1024).toFixed(1)} MB` : null}
+              priceLabel="Free"
+              isFree
+              onView={() => setPreviewMaterial(mat)}
+              viewLabel="View"
+              downloadHref={getKcetDownloadUrl(mat.id)}
+              downloadLabel="Download"
+            />
           ))}
         </div>
       )}

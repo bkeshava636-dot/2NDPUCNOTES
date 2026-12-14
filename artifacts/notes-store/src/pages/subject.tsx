@@ -2,10 +2,14 @@ import { SeoHead } from "@/components/seo-head";
 import { SubjectAcademicGuide } from "@/components/subject-academic-guide";
 import { useState, useMemo } from "react";
 import { useParams, Link } from "wouter";
-import { useListSections, useListCards } from "@workspace/api-client-react";
-import { CardItem } from "@/components/card-item";
+import { Card as CardType, useListSections, useListCards } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/chip";
+import { FileRow, FileRowSkeleton, ListEmptyState, ListErrorState } from "@/components/ui/file-row";
+import { FreePdfPreviewDialog } from "@/components/free-pdf-preview-dialog";
+import { getSubjectTheme } from "@/lib/subject-theme";
+import { formatRupees } from "@/lib/utils";
 import {
   ArrowLeft,
   BookOpen,
@@ -107,6 +111,7 @@ export default function SubjectPage() {
   const [activeSubtype, setActiveSubtype] = useState<string>("all");
   const [activeYear, setActiveYear] = useState<string>("all");
   const [priceFilter, setPriceFilter] = useState<"all" | "free" | "paid">("all");
+  const [previewCard, setPreviewCard] = useState<CardType | null>(null);
 
   const { data: sections, isLoading: sectionsLoading } = useListSections();
 
@@ -131,7 +136,7 @@ export default function SubjectPage() {
   const supportedTypes = isCoreSubject ? CORE_RESOURCE_TYPES : LANGUAGE_RESOURCE_TYPES;
 
   // Query cards for this subject immediately in parallel with zero waterfall!
-  const { data: cards, isLoading: cardsLoading } = useListCards(
+  const { data: cards, isLoading: cardsLoading, isError: cardsError, refetch: refetchCards } = useListCards(
     { subject: subjectName || undefined },
     {
       query: {
@@ -220,7 +225,8 @@ export default function SubjectPage() {
     });
   }, [cards, activeType, activeSubtype, activeYear, isPyqActive, priceFilter]);
 
-  const Icon = getSubjectIcon(subjectName);
+  const subjectTheme = getSubjectTheme(subjectName);
+  const Icon = subjectTheme.icon;
 
   if (sectionsLoading && !section && !SLUG_TO_NAME[slug]) {
     return (
@@ -256,7 +262,7 @@ export default function SubjectPage() {
   const displayName = getSubjectDisplayName(section?.name || subjectName, isKn);
 
   return (
-    <div className="max-w-6xl mx-auto w-full min-w-0 overflow-x-hidden px-4 py-6 sm:py-10 pb-8 sm:pb-12">
+    <div className="max-w-5xl mx-auto w-full min-w-0 px-4 py-6 sm:py-10 pb-8 sm:pb-12">
       <SeoHead
         title={t(
           `2nd PUC ${subjectName} Notes, Blueprint, Derivations & PYQ PDF - 2PUC`,
@@ -282,34 +288,30 @@ export default function SubjectPage() {
       </Link>
 
       {/* Header Banner */}
-      <div className="bg-white dark:bg-[#151D2E] border border-[#e2e8f0] dark:border-[#293548] rounded-2xl p-5 sm:p-7 mb-6 shadow-xs">
+      <div className="bg-white dark:bg-[#151D2E] border border-[#E2E8F0] dark:border-[#293548] rounded-xl p-5 sm:p-6 mb-6 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
           <div className="flex items-start gap-3.5 sm:gap-4 min-w-0 flex-1">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#eff6ff] to-[#dbeafe] dark:from-[#1C2638] dark:to-[#151D2E] text-[#2563eb] dark:text-[#818CF8] border border-[#bfdbfe]/80 dark:border-[#293548] shadow-2xs">
-              <Icon className="h-6 w-6" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F7F8FA] dark:bg-[#1C2638] border border-[#E2E8F0] dark:border-[#293548]">
+              <Icon className={`h-6 w-6 ${subjectTheme.iconColorClass}`} />
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-[#0f172a] dark:text-[#F1F5F9] tracking-tight">
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#14213D] dark:text-[#F1F5F9] tracking-tight">
                   {displayName}
                 </h1>
                 <Badge
                   variant="outline"
-                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                    isCoreSubject
-                      ? "bg-[#eff6ff] dark:bg-[#1C2638] text-[#2563eb] dark:text-[#818CF8] border-[#bfdbfe] dark:border-[#293548]"
-                      : "bg-[#f5f3ff] dark:bg-[#1C2638] text-[#6d28d9] dark:text-[#a78bfa] border-[#ede9fe] dark:border-[#293548]"
-                  }`}
+                  className="text-[13px] font-medium px-2.5 py-0.5 rounded-full bg-[#F7F8FA] dark:bg-[#1C2638] text-[#475569] dark:text-[#CBD5E1] border-[#E2E8F0] dark:border-[#293548]"
                 >
                   {isCoreSubject ? t("Core Subject", "ಪ್ರಮುಖ ವಿಜ್ಞಾನ ವಿಷಯ") : t("Language & Other Subject", "ಭಾಷಾ ವಿಷಯ")}
                 </Badge>
                 {cards && (
-                  <span className="text-xs font-medium text-[#64748b] dark:text-[#A1AEC2] bg-[#f8fafc] dark:bg-[#1C2638] px-2.5 py-0.5 rounded-full border border-[#e2e8f0] dark:border-[#293548]">
+                  <span className="text-[13px] font-medium text-[#475569] dark:text-[#94A3B8]">
                     {cards.length} {cards.length === 1 ? t("resource", "ಸಂಪನ್ಮೂಲ") : t("resources", "ಸಂಪನ್ಮೂಲಗಳು")}
                   </span>
                 )}
               </div>
-              <p className="text-[#64748b] dark:text-[#A1AEC2] text-xs sm:text-sm leading-relaxed max-w-2xl mt-1.5 font-normal">
+              <p className="text-[#475569] dark:text-[#94A3B8] text-[13px] sm:text-sm leading-relaxed max-w-2xl mt-1.5 font-normal">
                 {section?.description ||
                   t(
                     `Curriculum-aligned 2nd PUC ${section?.name || subjectName} notes, blueprint question papers, and study resources.`,
@@ -336,209 +338,184 @@ export default function SubjectPage() {
       </div>
 
       {/* Resource Type Tabs */}
-      <div className="space-y-3.5 mb-6 w-full min-w-0 overflow-hidden">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#475569] dark:text-[#A1AEC2] uppercase tracking-wider">
-          <Layers className="h-3.5 w-3.5 text-[#2563eb]" />
+      <div className="space-y-3.5 mb-6 w-full min-w-0">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-[#475569] dark:text-[#94A3B8] uppercase tracking-wider">
+          <Layers className="h-4 w-4 text-[#2F5BEA] dark:text-[#60A5FA]" />
           <span>{t("Resource Types", "ಸಂಪನ್ಮೂಲ ಪ್ರಕಾರಗಳು")}</span>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none scroll-smooth w-full touch-pan-x -mx-4 px-4 sm:mx-0 sm:px-0">
-          <button
-            type="button"
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none scroll-smooth w-full touch-pan-x flex-nowrap">
+          <Chip
+            active={activeType === "all"}
             onClick={() => {
               setActiveType("all");
               setActiveSubtype("all");
             }}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-all ${
-              activeType === "all"
-                ? "bg-[#2563eb] dark:bg-[#818CF8] text-white dark:text-[#0B0F19] dark:font-bold shadow-2xs ring-1 ring-[#2563eb] dark:ring-[#818CF8]"
-                : "bg-white dark:bg-[#151D2E] text-[#475569] dark:text-[#A1AEC2] border border-[#e2e8f0] dark:border-[#293548] hover:bg-[#f8fafc] dark:hover:bg-[#1C2638] hover:border-[#cbd5e1] dark:hover:border-[#293548]"
-            }`}
           >
             {t("All Resources", "ಎಲ್ಲ ಸಂಪನ್ಮೂಲಗಳು")}
-          </button>
-          {supportedTypes.map((type) => {
-            const isSelected = activeType === type;
-            return (
-              <button
-                key={type}
-                type="button"
-                onClick={() => {
-                  setActiveType(type);
-                  setActiveSubtype("all");
-                }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-all ${
-                  isSelected
-                    ? "bg-[#2563eb] dark:bg-[#818CF8] text-white dark:text-[#0B0F19] dark:font-bold shadow-2xs ring-1 ring-[#2563eb] dark:ring-[#818CF8]"
-                    : "bg-white dark:bg-[#151D2E] text-[#475569] dark:text-[#A1AEC2] border border-[#e2e8f0] dark:border-[#293548] hover:bg-[#f8fafc] dark:hover:bg-[#1C2638] hover:border-[#cbd5e1] dark:hover:border-[#293548]"
-                }`}
-              >
-                {getResourceTypeDisplayName(type, isKn)}
-              </button>
-            );
-          })}
+          </Chip>
+          {supportedTypes.map((type) => (
+            <Chip
+              key={type}
+              active={activeType === type}
+              onClick={() => {
+                setActiveType(type);
+                setActiveSubtype("all");
+              }}
+            >
+              {getResourceTypeDisplayName(type, isKn)}
+            </Chip>
+          ))}
         </div>
 
         {/* Subtype Filter Pills (Only when Practical or PYQs is active) */}
         {(isPracticalActive || isPyqActive) && (
-          <div className="bg-[#eff6ff]/70 dark:bg-[#1C2638]/70 border border-[#bfdbfe]/80 dark:border-[#293548] rounded-xl p-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-[#2563eb] mr-1">
+          <div className="bg-white dark:bg-[#151D2E] border border-[#E2E8F0] dark:border-[#293548] rounded-xl p-3 flex items-center gap-2 overflow-x-auto scrollbar-none flex-nowrap">
+            <span className="text-[13px] font-semibold text-[#14213D] dark:text-[#F1F5F9] mr-1 shrink-0">
               {isPracticalActive ? t("Practical Subtypes:", "ಪ್ರಾಯೋಗಿಕ ಉಪವಿಭಾಗಗಳು:") : t("Exam Category:", "ಪರೀಕ್ಷಾ ವರ್ಗ:")}
             </span>
-            <button
-              type="button"
-              onClick={() => setActiveSubtype("all")}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-                activeSubtype === "all"
-                  ? "bg-[#2563eb] dark:bg-[#818CF8] text-white dark:text-[#0B0F19] dark:font-bold shadow-2xs ring-1 ring-[#2563eb] dark:ring-[#818CF8]"
-                  : "bg-white dark:bg-[#151D2E] text-[#2563eb] dark:text-[#818CF8] border border-[#bfdbfe] dark:border-[#293548] hover:bg-[#dbeafe] dark:hover:bg-[#253248]"
-              }`}
-            >
+            <Chip size="sm" active={activeSubtype === "all"} onClick={() => setActiveSubtype("all")}>
               {t("All", "ಎಲ್ಲ")}
-            </button>
+            </Chip>
             {(isPracticalActive ? PRACTICAL_SUBTYPES : PYQ_SUBTYPES).map((sub) => (
-              <button
+              <Chip
                 key={sub}
-                type="button"
+                size="sm"
+                active={activeSubtype.toLowerCase() === sub.toLowerCase()}
                 onClick={() => setActiveSubtype(sub)}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-                  activeSubtype.toLowerCase() === sub.toLowerCase()
-                    ? "bg-[#2563eb] text-white shadow-2xs"
-                    : "bg-white dark:bg-[#151D2E] text-[#2563eb] dark:text-[#818CF8] border border-[#bfdbfe] dark:border-[#293548] hover:bg-[#dbeafe] dark:hover:bg-[#253248]"
-                }`}
               >
                 {getSubtypeDisplayName(sub, isKn)}
-              </button>
+              </Chip>
             ))}
           </div>
         )}
 
         {/* Year-Wise Filter Pills (Only when PYQs is active) */}
         {isPyqActive && (
-          <div className="bg-[#f0fdf4] dark:bg-emerald-950/20 border border-[#bbf7d0] dark:border-emerald-800/40 rounded-xl p-3 flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 mr-1 text-[#15803d]">
-              <Calendar className="h-3.5 w-3.5" />
-              <span className="text-xs font-bold">{t("Exam Year:", "ಪರೀಕ್ಷೆಯ ವರ್ಷ:")}</span>
+          <div className="bg-white dark:bg-[#151D2E] border border-[#E2E8F0] dark:border-[#293548] rounded-xl p-3 flex items-center gap-2 overflow-x-auto scrollbar-none flex-nowrap">
+            <div className="flex items-center gap-1.5 mr-1 text-[#14213D] dark:text-[#F1F5F9] shrink-0">
+              <Calendar className="h-4 w-4 text-[#2F5BEA] dark:text-[#60A5FA]" />
+              <span className="text-[13px] font-semibold">{t("Exam Year:", "ಪರೀಕ್ಷೆಯ ವರ್ಷ:")}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setActiveYear("all")}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-                activeYear === "all"
-                  ? "bg-[#16a34a] text-white shadow-2xs"
-                  : "bg-white dark:bg-[#151D2E] text-[#15803d] dark:text-emerald-400 border border-[#86efac] dark:border-emerald-800/40 hover:bg-[#dcfce7] dark:hover:bg-emerald-950/40"
-              }`}
-            >
+            <Chip size="sm" active={activeYear === "all"} onClick={() => setActiveYear("all")}>
               {t("All Years", "ಎಲ್ಲ ವರ್ಷಗಳು")}
-            </button>
+            </Chip>
             {availableYears.map((yr) => (
-              <button
-                key={yr}
-                type="button"
-                onClick={() => setActiveYear(yr)}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-                  activeYear === yr
-                    ? "bg-[#16a34a] text-white shadow-2xs"
-                    : "bg-white dark:bg-[#151D2E] text-[#15803d] dark:text-emerald-400 border border-[#86efac] dark:border-emerald-800/40 hover:bg-[#dcfce7] dark:hover:bg-emerald-950/40"
-                }`}
-              >
+              <Chip key={yr} size="sm" active={activeYear === yr} onClick={() => setActiveYear(yr)}>
                 {yr}
-              </button>
+              </Chip>
             ))}
           </div>
         )}
       </div>
 
       {/* Price Filter Toolbar */}
-      <div className="flex items-center justify-between gap-2 sm:gap-4 mb-6 bg-[#f8fafc] dark:bg-[#111827] border border-[#e2e8f0] dark:border-[#293548] px-3.5 py-2 rounded-xl flex-wrap">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-[#64748b] dark:text-[#A1AEC2] font-medium">{t("Price:", "ಬೆಲೆ:")}</span>
-          <button
-            type="button"
-            onClick={() => setPriceFilter("all")}
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-              priceFilter === "all"
-                ? "bg-[#0f172a] dark:bg-[#F1F5F9] text-white dark:text-[#0B0F19] shadow-2xs"
-                : "text-[#64748b] dark:text-[#A1AEC2] hover:bg-[#e2e8f0]/60 dark:hover:bg-[#1C2638]"
-            }`}
-          >
+      <div className="flex items-center justify-between gap-2 sm:gap-4 mb-6 bg-white dark:bg-[#151D2E] border border-[#E2E8F0] dark:border-[#293548] px-3.5 py-2.5 rounded-xl flex-wrap">
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none flex-nowrap">
+          <span className="text-[13px] text-[#475569] dark:text-[#94A3B8] font-medium shrink-0">{t("Price:", "ಬೆಲೆ:")}</span>
+          <Chip size="sm" active={priceFilter === "all"} onClick={() => setPriceFilter("all")}>
             {t("All", "ಎಲ್ಲ")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setPriceFilter("free")}
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-              priceFilter === "free"
-                ? "bg-[#16a34a] text-white shadow-2xs"
-                : "text-[#64748b] dark:text-[#A1AEC2] hover:bg-[#e2e8f0]/60 dark:hover:bg-[#1C2638]"
-            }`}
-          >
+          </Chip>
+          <Chip size="sm" active={priceFilter === "free"} onClick={() => setPriceFilter("free")}>
             {t("Free", "ಉಚಿತ")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setPriceFilter("paid")}
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-              priceFilter === "paid" ? "bg-[#2563eb] dark:bg-[#818CF8] text-white dark:text-[#0B0F19] dark:font-bold shadow-2xs"
-                : "text-[#64748b] dark:text-[#A1AEC2] hover:bg-[#e2e8f0]/60 dark:hover:bg-[#1C2638]"
-            }`}
-          >
+          </Chip>
+          <Chip size="sm" active={priceFilter === "paid"} onClick={() => setPriceFilter("paid")}>
             {t("Paid", "ಪಾವತಿಸಿದ")}
-          </button>
+          </Chip>
         </div>
 
-        <span className="text-xs text-[#64748b] dark:text-[#A1AEC2] font-medium">
+        <span className="text-[13px] text-[#475569] dark:text-[#94A3B8] font-medium">
           {t("Showing", "ತೋರಿಸಲಾಗುತ್ತಿದೆ")} {filteredCards.length} {filteredCards.length === 1 ? t("item", "ಐಟಂ") : t("items", "ಐಟಂಗಳು")}
         </span>
       </div>
 
-      {/* Cards Grid */}
+      {/* Compact FileRows List */}
       {cardsLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Skeleton key={i} className="h-64 rounded-xl" />
-          ))}
-        </div>
+        <FileRowSkeleton count={5} />
+      ) : cardsError ? (
+        <ListErrorState
+          title={t("Unable to load resources", "ಸಂಪನ್ಮೂಲಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ")}
+          onRetry={() => refetchCards()}
+        />
       ) : filteredCards.length === 0 ? (
-        <div className="bg-white dark:bg-[#151D2E] border border-[#e2e8f0] dark:border-[#293548] rounded-xl p-12 text-center">
-          <FileQuestion className="h-10 w-10 text-[#94a3b8] mx-auto mb-3" />
-          <h3 className="font-bold text-base text-[#112542] dark:text-[#F1F5F9] mb-1">{t("No resources found", "ಯಾವುದೇ ಸಂಪನ್ಮೂಲ ಕಂಡುಬಂದಿಲ್ಲ")}</h3>
-          <p className="text-xs sm:text-sm text-[#5a6b82] dark:text-[#A1AEC2] max-w-sm mx-auto">
-            {activeType !== "all" || activeSubtype !== "all" || priceFilter !== "all"
+        <ListEmptyState
+          title={t("No resources found", "ಯಾವುದೇ ಸಂಪನ್ಮೂಲ ಕಂಡುಬಂದಿಲ್ಲ")}
+          description={
+            activeType !== "all" || activeSubtype !== "all" || priceFilter !== "all"
               ? t(
                   "No resources match the selected filters. Try choosing a different tab or resetting filters.",
-                  "ಆಯ್ಕೆಮಾಡಿದ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಯಾವುದೇ ಸಂಪನ್ಮೂಲ ಹೊಂದಾಣಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ಬೇರೆ ಟ್ಯಾಬ್ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಫಿಲ್ಟರ್ ಮರುಹೊಂದಿಸಿ."
+                  "ಆಯ್ಕೆಮಾಡಿದ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಯಾವುದೇ ಸಂಪನ್ಮೂಲ ಹೊಂದಾಣಿಕೆಯಾಗುತ್ತಿಲ್ಲ."
                 )
               : t(
-                  t(`Review the official ${section?.name || subjectName} syllabus guide and blueprint weightages below.`, `ಕೆಳಗೆ ನೀಡಿರುವ ಪಠ್ಯಕ್ರಮ ಮತ್ತು ಬ್ಲೂಪ್ರಿಂಟ್ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.`),
-                  `${displayName} ವಿಷಯದ ನೋಟ್ಸ್ ಶೀಘ್ರದಲ್ಲೇ ಅಪ್‌ಲೋಡ್ ಆಗಲಿದೆ. ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ!`
-                )}
-          </p>
-          {(activeType !== "all" || activeSubtype !== "all" || priceFilter !== "all") && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setActiveType("all");
-                setActiveSubtype("all");
-                setPriceFilter("all");
-              }}
-              className="mt-4 text-xs h-8 dark:border-[#293548] dark:bg-[#1C2638] dark:text-[#F1F5F9] dark:hover:bg-[#253248]"
-            >
-              {t("Reset Filters", "ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ")}
-            </Button>
-          )}
-        </div>
+                  `Review the official ${section?.name || subjectName} syllabus guide and blueprint weightages below.`,
+                  `${displayName} ವಿಷಯದ ನೋಟ್ಸ್ ಶೀಘ್ರದಲ್ಲೇ ಅಪ್‌ಲೋಡ್ ಆಗಲಿದೆ.`
+                )
+          }
+          action={
+            (activeType !== "all" || activeSubtype !== "all" || priceFilter !== "all") ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setActiveType("all");
+                  setActiveSubtype("all");
+                  setPriceFilter("all");
+                }}
+                className="min-h-[44px] h-11 text-[13px]"
+              >
+                {t("Reset Filters", "ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ")}
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredCards.map((card) => (
-            <CardItem key={card.id} card={card} />
-          ))}
+        <div className="grid grid-cols-1 gap-3">
+          {filteredCards.map((card) => {
+            const hasDiscount = Boolean(
+              !card.isFree &&
+              card.discountPricePaise &&
+              card.discountPricePaise < card.pricePaise
+            );
+            return (
+              <FileRow
+                key={card.id}
+                title={card.title}
+                subject={card.subject || subjectName}
+                typeLabel={getResourceTypeDisplayName(card.resourceType, isKn)}
+                year={card.semester || card.subtype}
+                priceLabel={
+                  card.isFree
+                    ? t("Free", "ಉಚಿತ")
+                    : hasDiscount
+                    ? formatRupees(card.discountPricePaise!)
+                    : formatRupees(card.pricePaise)
+                }
+                originalPriceLabel={hasDiscount ? formatRupees(card.pricePaise) : null}
+                isFree={card.isFree}
+                href={`/card/${card.id}`}
+                onView={
+                  card.isFree && card.pdfFileKey
+                    ? () => setPreviewCard(card)
+                    : undefined
+                }
+                viewLabel={t("View", "ನೋಡಿ")}
+                downloadLabel={t("Download", "ಡೌನ್‌ಲೋಡ್")}
+                primaryActionLabel={t("Buy", "ಖರೀದಿಸಿ")}
+              />
+            );
+          })}
         </div>
       )}
 
       {/* Subject Academic & Blueprint Guide */}
       <SubjectAcademicGuide slug={slug} subjectName={displayName} />
+
+      {previewCard && (
+        <FreePdfPreviewDialog
+          card={previewCard}
+          open={Boolean(previewCard)}
+          onOpenChange={(open) => !open && setPreviewCard(null)}
+        />
+      )}
     </div>
   );
 }
