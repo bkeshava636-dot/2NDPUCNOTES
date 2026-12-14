@@ -31,7 +31,6 @@ export const KSEAB_STUDENT_CORNER_URL =
 const KSEAB_BASE_URL =
   "https://dpue-exam.karnataka.gov.in/kseabdpueqpue/";
 const WINDOW_DAYS = 30;
-const MAX_RECENT_ITEMS = 4;
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const MANUAL_REFRESH_COOLDOWN_MS = 60 * 1000;
 
@@ -277,7 +276,6 @@ export function parseKseabStudentCornerHtml(
 
   const recentUpdates = items
     .filter((entry) => entry.item.isWithinLast30Days)
-    .slice(0, MAX_RECENT_ITEMS)
     .map((entry) => entry.item);
 
   const latestKnownUpdate =

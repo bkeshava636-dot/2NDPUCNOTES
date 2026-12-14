@@ -98,19 +98,6 @@ export function PucUpdatesFeed() {
       ? [data.latestKnownUpdate]
       : [];
 
-  const checkedTime = (() => {
-    try {
-      return new Date(data.checkedAt).toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return "Just now";
-    }
-  })();
-
   return (
     <section
       aria-label="2nd PUC Official News and Updates"
@@ -132,9 +119,6 @@ export function PucUpdatesFeed() {
                 Last {data.windowDays} Days
               </span>
             </div>
-            <p className="text-[11px] text-[#64748b] dark:text-[#A1AEC2]">
-              Tracked live from KSEAB • Checked {checkedTime}
-            </p>
           </div>
         </div>
 
