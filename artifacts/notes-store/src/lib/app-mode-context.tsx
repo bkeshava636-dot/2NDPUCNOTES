@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useRef, startTransition, ReactNode, MouseEvent } from "react";
+import { useLocation } from "wouter";
 
 export type AppMode = "puc" | "kcet";
 
@@ -23,6 +24,17 @@ interface AppModeContextType {
 
 const STORAGE_KEY = "2puc_app_mode";
 
+export function getRouteForcedMode(pathname: string): AppMode | null {
+  const normalized = pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  if (normalized === "/kcet" || normalized.startsWith("/kcet/")) {
+    return "kcet";
+  }
+  if (normalized === "/" || normalized.startsWith("/admin")) {
+    return null;
+  }
+  return "puc";
+}
+
 const AppModeContext = createContext<AppModeContextType>({
   mode: "puc",
   isKcet: false,
@@ -32,19 +44,30 @@ const AppModeContext = createContext<AppModeContextType>({
 });
 
 export function AppModeProvider({ children }: { children: ReactNode }) {
+  const [location] = useLocation();
   const [mode, setModeState] = useState<AppMode>(() => {
     if (typeof window === "undefined") return "puc";
     try {
-      // Honor explicit /kcet URL path if loaded directly
-      if (window.location.pathname.toLowerCase().startsWith("/kcet")) {
-        localStorage.setItem(STORAGE_KEY, "kcet");
-        return "kcet";
+      const forced = getRouteForcedMode(window.location.pathname);
+      if (forced) {
+        localStorage.setItem(STORAGE_KEY, forced);
+        return forced;
       }
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored === "kcet" || stored === "puc") return stored;
     } catch {}
     return "puc";
   });
+
+  useEffect(() => {
+    const forced = getRouteForcedMode(location);
+    if (forced && forced !== mode) {
+      setModeState(forced);
+      try {
+        localStorage.setItem(STORAGE_KEY, forced);
+      } catch {}
+    }
+  }, [location, mode]);
 
   const [transitionState, setTransitionState] = useState<TransitionState>({
     isTransitioning: false,

@@ -213,16 +213,16 @@ function App() {
         <ThemeProvider>
           <LanguageProvider>
             <SitePassProvider>
-              <AppModeProvider>
-                <ApiWakeUpGate>
-                  <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <ApiWakeUpGate>
+                <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                  <AppModeProvider>
                     <AdSenseController />
                     <Router />
                     <ModeTransitionOverlay />
-                  </WouterRouter>
-                  <Toaster />
-                </ApiWakeUpGate>
-              </AppModeProvider>
+                  </AppModeProvider>
+                </WouterRouter>
+                <Toaster />
+              </ApiWakeUpGate>
             </SitePassProvider>
           </LanguageProvider>
         </ThemeProvider>
