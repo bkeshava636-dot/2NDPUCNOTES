@@ -465,7 +465,7 @@ export default function KcetCounsellingPage() {
             The 3-Bucket Shopping Strategy
           </h2>
           <p className="text-xs sm:text-sm text-[#64748b] dark:text-slate-400 mt-1">
-            Structure your options smartly to maximize chances of landing top colleges while keeping guaranteed safety backups.
+            Structure your options smartly to improve your chances of landing top colleges while keeping safe backup options.
           </p>
         </div>
 

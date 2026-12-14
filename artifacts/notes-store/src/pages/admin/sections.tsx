@@ -91,7 +91,7 @@ const STANDARD_RESOURCE_CATEGORIES = [
   { 
     name: "Passing Package", 
     slug: "passing-package", 
-    description: "High-yield guaranteed scoring questions and simplified notes tailored for scoring passing and first-class marks",
+    description: "High-yield frequently asked questions and simplified notes tailored for passing and first-class marks",
     officialSourceUrl: ""
   },
   { 

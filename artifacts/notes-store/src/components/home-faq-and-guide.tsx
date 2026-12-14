@@ -50,7 +50,7 @@ export function HomeFaqAndGuide() {
         "ದ್ವಿತೀಯ ಪಿಯುಸಿ 'ಪಾಸಿಂಗ್ ಪ್ಯಾಕೇಜ್' ಎಂದರೇನು? ಅದು ಹೇಗೆ ಸಹಾಯಕ?"
       ),
       a: t(
-        "A Passing Package is a curated, high-yield compilation of guaranteed and repeatedly asked board exam questions designed specifically to help students secure passing marks (minimum 21/70 in theory) and build confidence. It includes standard derivations (such as Mirror Formula, Lens Maker's Formula, AC Generator in Physics), predictable chemical reactions and definitions in Chemistry, fixed 5-mark matrix equations and differential equations in Mathematics, and high-frequency genetics and human physiology diagrams in Biology.",
+        "A Passing Package is a curated, high-yield compilation of frequently asked board exam questions designed to help students prepare for passing marks (minimum 21/70 in theory) and build confidence. It includes standard derivations (such as Mirror Formula, Lens Maker's Formula, AC Generator in Physics), key chemical reactions and definitions in Chemistry, recurring 5-mark matrix equations and differential equations in Mathematics, and high-frequency genetics and human physiology diagrams in Biology.",
         "ಪಾಸಿಂಗ್ ಪ್ಯಾಕೇಜ್ ಎನ್ನುವುದು ವಾರ್ಷಿಕ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಪುನರಾವರ್ತನೆಯಾಗುವ ಮುಖ್ಯ ಪ್ರಶ್ನೆಗಳು, ಡೆರಿವೇಶನ್‌ಗಳು ಮತ್ತು ರೇಖಾಚಿತ್ರಗಳ ವಿಶೇಷ ಸಂಕಲನವಾಗಿದೆ. ಕನಿಷ್ಠ ಉತ್ತೀರ್ಣ ಅಂಕಗಳನ್ನು (70ಕ್ಕೆ 21) ಸುಲಭವಾಗಿ ಗಳಿಸಲು ಮತ್ತು ಕಡಿಮೆ ಅವಧಿಯಲ್ಲಿ ಉತ್ತಮ ಅಂಕ ಪಡೆಯಲು ಇದು ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ನೆರವಾಗುತ್ತದೆ."
       ),
     },

@@ -36,7 +36,7 @@ export function KcetLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#f8fafc] dark:bg-[#050814] text-[#0f172a] dark:text-slate-100 antialiased selection:bg-sky-500/20 selection:text-sky-900 dark:selection:bg-cyan-500/30 dark:selection:text-cyan-200 relative overflow-x-clip transition-colors">
+    <div className="min-h-[100dvh] flex flex-col bg-[#f8fafc] dark:bg-[#050814] text-[#0f172a] dark:text-slate-100 antialiased selection:bg-sky-500/20 selection:text-sky-900 dark:selection:bg-cyan-500/30 dark:selection:text-cyan-200 relative transition-colors">
       {/* Subtle Ambient Grid Background (Light & Dark aware) */}
       <div
         aria-hidden="true"
@@ -79,7 +79,7 @@ export function KcetLayout({ children }: { children: ReactNode }) {
               variant="ghost"
               size="sm"
               onClick={handleSearchFocus}
-              className="hidden md:flex h-8.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#0f172a] dark:hover:text-cyan-300 hover:bg-[#f1f5f9] dark:hover:bg-cyan-500/10 border border-transparent hover:border-[#cbd5e1] dark:hover:border-cyan-500/30 items-center gap-1.5"
+              className="hidden md:flex min-h-[44px] h-11 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#0f172a] dark:hover:text-cyan-300 hover:bg-[#f1f5f9] dark:hover:bg-cyan-500/10 border border-transparent hover:border-[#cbd5e1] dark:hover:border-cyan-500/30 items-center gap-1.5"
             >
               <Search className="h-3.5 w-3.5 text-sky-600 dark:text-cyan-400" />
               <span>Search KCET</span>
@@ -89,7 +89,7 @@ export function KcetLayout({ children }: { children: ReactNode }) {
               <Button
                 variant="ghost"
                 size="sm"
-                className={`h-8.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                className={`min-h-[44px] h-11 px-2.5 sm:px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                   location === "/kcet/counselling"
                     ? "bg-sky-50 dark:bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border border-sky-200 dark:border-cyan-400/40"
                     : "text-[#334155] dark:text-slate-300 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#f1f5f9] dark:hover:bg-white/5 border border-transparent"
@@ -104,7 +104,7 @@ export function KcetLayout({ children }: { children: ReactNode }) {
               <Button
                 variant="ghost"
                 size="sm"
-                className={`h-8.5 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                className={`min-h-[44px] h-11 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                   location === "/kcet/contribute"
                     ? "bg-sky-50 dark:bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border border-sky-200 dark:border-cyan-400/40"
                     : "text-[#334155] dark:text-slate-300 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#f1f5f9] dark:hover:bg-white/5 border border-transparent"
@@ -121,7 +121,7 @@ export function KcetLayout({ children }: { children: ReactNode }) {
               href={TELEGRAM_LINK}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8.5 rounded-lg text-xs font-semibold bg-sky-50 dark:bg-cyan-500/10 hover:bg-sky-100 dark:hover:bg-cyan-500/20 text-[#0284c7] dark:text-cyan-300 border border-sky-200 dark:border-cyan-500/30 transition-all"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] h-11 rounded-lg text-xs font-semibold bg-sky-50 dark:bg-cyan-500/10 hover:bg-sky-100 dark:hover:bg-cyan-500/20 text-[#0284c7] dark:text-cyan-300 border border-sky-200 dark:border-cyan-500/30 transition-all"
             >
               <Send className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Telegram</span>

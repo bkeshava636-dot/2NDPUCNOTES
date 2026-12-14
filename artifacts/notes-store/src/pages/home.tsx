@@ -197,7 +197,7 @@ export default function Home() {
           </form>
 
           {/* Quick Access Chips */}
-          <div className="flex items-center sm:justify-center gap-1.5 mt-3 sm:mt-4 text-xs overflow-x-auto scrollbar-none pb-1 px-1 -mx-2 sm:mx-0 flex-nowrap sm:flex-wrap">
+          <div className="flex items-center sm:justify-center gap-1.5 mt-3 sm:mt-4 text-xs overflow-x-auto scrollbar-none pb-1 flex-nowrap sm:flex-wrap">
             <span className="text-[11px] font-semibold text-[#64748b] dark:text-[#A1AEC2] mr-1 hidden sm:inline">
               {t("Quick jump:", "ತ್ವರಿತ ಆಯ್ಕೆ:")}
             </span>
@@ -325,16 +325,16 @@ export default function Home() {
                         onFocus={() => prefetchSubject(subj.name)}
                       >
                         <div
-                          className={`group h-full ${theme.bg} border ${theme.border} ${theme.hoverBorder} rounded-2xl p-3.5 sm:p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] min-h-[92px]`}
+                          className={`group h-full ${theme.bg} border ${theme.border} ${theme.hoverBorder} rounded-2xl p-3 sm:p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] min-h-[92px]`}
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                             <div
-                              className={`flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconColor} shadow-2xs border border-white/60`}
+                              className={`flex h-8 w-8 sm:h-8.5 sm:w-8.5 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconColor} shadow-2xs border border-white/60`}
                             >
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className={`font-bold text-[13px] sm:text-sm ${theme.titleColor} leading-snug line-clamp-1`}>
+                              <h3 className={`font-bold text-[13px] sm:text-sm ${theme.titleColor} leading-snug`}>
                                 {language === "kn" ? subj.kannadaName : subj.name}
                               </h3>
                               <p className={`text-[11px] ${theme.countColor} font-medium mt-0.5`}>
@@ -380,16 +380,16 @@ export default function Home() {
                         onFocus={() => prefetchSubject(subj.name)}
                       >
                         <div
-                          className={`group h-full ${theme.bg} border ${theme.border} ${theme.hoverBorder} rounded-2xl p-3.5 sm:p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] min-h-[92px]`}
+                          className={`group h-full ${theme.bg} border ${theme.border} ${theme.hoverBorder} rounded-2xl p-3 sm:p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] min-h-[92px]`}
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                             <div
-                              className={`flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconColor} shadow-2xs border border-white/60`}
+                              className={`flex h-8 w-8 sm:h-8.5 sm:w-8.5 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconColor} shadow-2xs border border-white/60`}
                             >
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className={`font-bold text-[13px] sm:text-sm ${theme.titleColor} leading-snug line-clamp-1`}>
+                              <h3 className={`font-bold text-[13px] sm:text-sm ${theme.titleColor} leading-snug`}>
                                 {language === "kn" ? subj.kannadaName : subj.name}
                               </h3>
                               <p className={`text-[11px] ${theme.countColor} font-medium mt-0.5`}>
@@ -450,7 +450,7 @@ export default function Home() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-bold text-xs sm:text-sm text-[#0f172a] dark:text-[#F1F5F9] group-hover:text-[#2563eb] dark:group-hover:text-[#818CF8] transition-colors line-clamp-1">
+                        <h3 className="font-bold text-xs sm:text-sm text-[#0f172a] dark:text-[#F1F5F9] group-hover:text-[#2563eb] dark:group-hover:text-[#818CF8] transition-colors leading-snug break-words">
                           {language === "kn" ? cat.kannadaTitle : cat.title}
                         </h3>
                         <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#94a3b8] group-hover:text-[#2563eb] dark:group-hover:text-[#818CF8] group-hover:translate-x-0.5 transition-all" />

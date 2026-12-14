@@ -98,6 +98,14 @@ export function PucUpdatesFeed() {
       ? [data.latestKnownUpdate]
       : [];
 
+  if (data.fetchError && displayItems.length === 0) {
+    return null;
+  }
+
+  if (displayItems.length === 0) {
+    return null;
+  }
+
   return (
     <section
       aria-label="2nd PUC Official News and Updates"

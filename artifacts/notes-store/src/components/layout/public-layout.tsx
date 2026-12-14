@@ -58,14 +58,14 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         eliminating any blurred ghost text artifacts from content scrolling beneath it.
       */}
       <header className="sticky top-0 z-50 w-full border-b border-[#e2e8f0] dark:border-[#293548] bg-white dark:bg-[#0B0F19] shadow-2xs transition-colors">
-        <div className="container flex h-14 sm:h-15 items-center justify-between px-3 sm:px-4 max-w-5xl mx-auto">
+        <div className="container flex h-14 sm:h-15 items-center justify-between gap-1 px-2 sm:px-4 max-w-5xl mx-auto">
           {/* Top-Left Mode Toggle, Brand & View Count */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+          <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
             <ModeTogglePill />
 
             <Link
               href="/"
-              className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/40 rounded-lg p-0.5 transition-opacity hover:opacity-90 shrink-0"
+              className="flex items-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/40 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90 shrink-0"
               aria-label="2PUC Home"
             >
               <BrandLogo size="md" />
@@ -93,7 +93,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </div>
 
           {/* Right Navigation Actions (visible at all times) */}
-          <nav className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <nav className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
             {/* 5-Hour Pass Status Badge */}
             {isFeatureEnabled && isPassActive && !isExemptPage && (
               <Tooltip>
@@ -122,7 +122,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               variant="ghost"
               size="sm"
               onClick={handleSearchClick}
-              className="hidden md:flex h-8.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-[#A1AEC2] hover:text-[#0f172a] dark:hover:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] items-center gap-1.5"
+              className="hidden md:flex min-h-[44px] h-11 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-[#A1AEC2] hover:text-[#0f172a] dark:hover:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] items-center gap-1.5"
               aria-label="Search study materials"
               title="Search materials (/)"
             >
@@ -137,11 +137,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               variant="ghost"
               size="sm"
               onClick={toggleLanguage}
-              className="h-8.5 px-2 sm:px-2.5 rounded-lg text-xs font-semibold text-[#334155] dark:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] border border-transparent hover:border-[#cbd5e1] dark:hover:border-[#293548] flex items-center gap-1"
+              className="min-h-[44px] min-w-[44px] h-11 px-1 sm:px-2.5 rounded-lg text-xs font-semibold text-[#334155] dark:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] border border-transparent hover:border-[#cbd5e1] dark:hover:border-[#293548] flex items-center justify-center gap-1"
               aria-label={language === "en" ? "ಕನ್ನಡ - ಭಾಷೆ ಬದಲಿಸಿ" : "EN - Switch to English"}
               title={language === "en" ? "ಕನ್ನಡಕ್ಕೆ ಬದಲಿಸಿ (Switch to Kannada)" : "Switch to English"}
             >
-              <Languages className="h-3.5 w-3.5 text-[#2563eb] dark:text-[#818CF8]" />
+              <Languages className="hidden sm:block h-3.5 w-3.5 text-[#2563eb] dark:text-[#818CF8]" />
               <span className="text-[11px] font-bold">{language === "en" ? "ಕನ್ನಡ" : "EN"}</span>
             </Button>
 
@@ -153,7 +153,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               href={TELEGRAM_LINK}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 h-8.5 rounded-lg text-xs font-semibold text-[#0088cc] dark:text-[#38bdf8] hover:bg-[#0088cc]/10 dark:hover:bg-[#38bdf8]/10 transition-colors"
+              className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-2.5 min-h-[44px] min-w-[44px] h-11 rounded-lg text-xs font-semibold text-[#0088cc] dark:text-[#38bdf8] hover:bg-[#0088cc]/10 dark:hover:bg-[#38bdf8]/10 transition-colors"
               aria-label="Join 2PUC Telegram Channel"
               title="Join Telegram Community"
             >
@@ -166,7 +166,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <Button
                 variant={location === "/contribute" ? "secondary" : "ghost"}
                 size="sm"
-                className={`h-8.5 px-2.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
+                className={`min-h-[44px] h-11 px-2.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
                   location === "/contribute"
                     ? "bg-[#eff6ff] dark:bg-[#1C2638] text-[#2563eb] dark:text-[#818CF8] border border-[#bfdbfe] dark:border-[#293548] shadow-2xs"
                     : "text-[#334155] dark:text-[#A1AEC2] hover:text-[#0f172a] dark:hover:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] border border-transparent"
@@ -184,7 +184,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <Button
                 variant={isPurchasesActive ? "secondary" : "ghost"}
                 size="sm"
-                className={`h-8.5 px-3 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
+                className={`min-h-[44px] h-11 px-3 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
                   isPurchasesActive
                     ? "bg-[#eff6ff] dark:bg-[#1C2638] text-[#2563eb] dark:text-[#818CF8] border border-[#bfdbfe] dark:border-[#293548] shadow-2xs"
                     : "text-[#334155] dark:text-[#A1AEC2] hover:text-[#0f172a] dark:hover:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] border border-transparent"

@@ -149,9 +149,11 @@ export function KcetMaterialCard({
             {material.fileSizeKb && <span>{(material.fileSizeKb / 1024).toFixed(1)} MB</span>}
             {!material.pageCount && !material.fileSizeKb && <span>Verified PDF</span>}
           </div>
-          <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-            {material.downloadCount.toLocaleString()} DLs
-          </span>
+          {material.downloadCount > 0 && (
+            <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+              {material.downloadCount.toLocaleString()} DLs
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-2">

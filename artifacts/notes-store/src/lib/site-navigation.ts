@@ -321,7 +321,7 @@ export const RESOURCE_CATEGORIES: ResourceCategoryItem[] = [
     kannadaTitle: "ಪಾಸಿಂಗ್ ಪ್ಯಾಕೇಜ್",
     slug: "passing-package",
     dbType: "Passing Package",
-    desc: "High-yield guaranteed scoring derivations & concepts for passing & first-class marks",
+    desc: "High-yield frequently asked derivations & concepts for passing & first-class marks",
     icon: CheckCircle2,
     badge: "Essential",
     theme: {

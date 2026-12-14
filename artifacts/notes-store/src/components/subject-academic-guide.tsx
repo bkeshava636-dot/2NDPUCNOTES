@@ -242,7 +242,7 @@ export function SubjectAcademicGuide({ slug, subjectName }: SubjectGuideProps) {
           <div className="p-4 rounded-xl bg-[#f8fafc] dark:bg-[#1C2638] border border-[#e2e8f0] dark:border-[#293548] space-y-2">
             <h3 className="font-bold text-sm text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
               <BookOpen className="h-4 w-4" />
-              <span>{t("Guaranteed High-Yield Problem Types", "ಖಚಿತ ಅಂಕಗಳ ಪ್ರಮುಖ ಲೆಕ್ಕಗಳು")}</span>
+              <span>{t("High-Yield Problem Types", "ಅತಿ ಮುಖ್ಯ ಲೆಕ್ಕಗಳು")}</span>
             </h3>
             <ul className="list-disc pl-4 space-y-1 text-[#475569] dark:text-[#A1AEC2]">
               <li>Solving system of 3 linear equations using Matrix Inversion method (X = A⁻¹B) (5 Marks)</li>

@@ -43,7 +43,7 @@ export function ModeTogglePill({ className = "" }: { className?: string }) {
     <div
       role="group"
       aria-label="Exam Arena Mode Switcher"
-      className={`relative inline-flex items-center p-0.5 rounded-full border transition-all duration-300 select-none shrink-0 ${
+      className={`relative inline-flex items-center p-0 rounded-full border transition-all duration-300 select-none shrink-0 ${
         isKcet
           ? "bg-sky-50/90 dark:bg-[#090f24] border-sky-200 dark:border-cyan-500/40 shadow-2xs dark:shadow-[0_0_14px_rgba(6,182,212,0.22)]"
           : "bg-[#f1f5f9] dark:bg-[#151D2E] border-[#cbd5e1] dark:border-[#293548] shadow-2xs"
@@ -54,7 +54,7 @@ export function ModeTogglePill({ className = "" }: { className?: string }) {
         type="button"
         onClick={(e) => handleToggle("puc", e)}
         aria-pressed={!isKcet}
-        className={`relative z-10 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-tight transition-colors duration-200 cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+        className={`relative z-10 min-h-[44px] min-w-[44px] px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-tight transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
           !isKcet
             ? "text-white"
             : "text-[#475569] dark:text-slate-400 hover:text-[#0f172a] dark:hover:text-white"
@@ -87,7 +87,7 @@ export function ModeTogglePill({ className = "" }: { className?: string }) {
         onTouchStart={prefetchKcet}
         onClick={(e) => handleToggle("kcet", e)}
         aria-pressed={isKcet}
-        className={`relative z-10 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-tight transition-colors duration-200 cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+        className={`relative z-10 min-h-[44px] min-w-[44px] px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-tight transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
           isKcet
             ? "text-white"
             : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0f172a] dark:hover:text-white"
@@ -101,7 +101,7 @@ export function ModeTogglePill({ className = "" }: { className?: string }) {
           />
         )}
         <span>KCET</span>
-        <span aria-hidden="true" className="text-[11px] leading-none">🚀</span>
+        <span aria-hidden="true" className="hidden sm:inline text-[11px] leading-none">🚀</span>
       </button>
     </div>
   );

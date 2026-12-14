@@ -430,7 +430,7 @@ export default function KcetHome() {
             <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-[11px]">WISHLIST STRATEGY</span>
             <h4 className="font-bold text-[#0f172a] dark:text-white">The 3 Buckets</h4>
             <p className="text-[#64748b] dark:text-slate-400 text-[11px] leading-relaxed">
-              Dream Bucket (20%), Target Real Bucket (30%), and Guaranteed Safety Bucket (30%).
+              Dream Bucket (20%), Target Real Bucket (30%), and Safe Backup Bucket (30%).
             </p>
           </div>
 

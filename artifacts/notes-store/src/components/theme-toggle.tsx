@@ -27,7 +27,7 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
           variant="ghost"
           size="sm"
           onClick={toggleTheme}
-          className={`h-8.5 w-8.5 px-0 rounded-lg text-[#334155] dark:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] border border-transparent hover:border-[#cbd5e1] dark:hover:border-[#293548] flex items-center justify-center transition-colors ${className}`}
+          className={`min-h-[44px] min-w-[44px] h-11 w-11 px-0 rounded-lg text-[#334155] dark:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] border border-transparent hover:border-[#cbd5e1] dark:hover:border-[#293548] flex items-center justify-center transition-colors ${className}`}
           aria-label={label}
           title={label}
         >

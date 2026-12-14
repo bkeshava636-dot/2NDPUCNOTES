@@ -40,7 +40,7 @@ export function CategoryAcademicGuide({ slug, categoryTitle }: CategoryGuideProp
             )}
           {lowerSlug === "passing-package" &&
             t(
-              "Passing Packages focus on high-frequency derivations, predictable 5-mark matrix problems, fixed chemical reactions, and guaranteed diagrams. Perfect for students seeking a solid foundation to ensure minimum passing marks and build momentum toward first-class results.",
+              "Passing Packages focus on high-frequency derivations, recurring 5-mark matrix problems, key chemical reactions, and important diagrams. Built for students seeking a solid foundation to work toward passing marks and first-class results.",
               "ಪಾಸಿಂಗ್ ಪ್ಯಾಕೇಜ್‌ಗಳು ಪುನರಾವರ್ತಿತ 5 ಅಂಕಗಳ ಪ್ರಶ್ನೆಗಳು, ಡೆರಿವೇಶನ್‌ಗಳು ಹಾಗೂ ರೇಖಾಚಿತ್ರಗಳನ್ನು ಒಳಗೊಂಡಿದ್ದು, ಕನಿಷ್ಠ ಉತ್ತೀರ್ಣ ಅಂಕಗಳನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಲು ಅತ್ಯಂತ ಸಹಕಾರಿ."
             )}
           {lowerSlug === "practical" &&
