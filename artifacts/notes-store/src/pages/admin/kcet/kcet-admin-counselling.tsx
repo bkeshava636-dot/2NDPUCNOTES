@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   fetchAdminKcetCounsellingGuide,
   updateKcetCounsellingGuide,
-  KcetCounsellingGuide,
 } from "@/lib/kcet-api";
+import { SafeMarkdown } from "@/components/safe-markdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,7 +29,13 @@ export default function KcetAdminCounselling() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: guide, isLoading } = useQuery({
+  const {
+    data: guide,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["kcet-admin-counselling-guide"],
     queryFn: fetchAdminKcetCounsellingGuide,
   });
@@ -42,22 +48,49 @@ export default function KcetAdminCounselling() {
   const [isPublished, setIsPublished] = useState(true);
   const [activeTab, setActiveTab] = useState<"edit" | "preview">("edit");
 
+  const hasHydratedRef = useRef(false);
+  const draftRevisionRef = useRef(0);
+
+  const bumpRevision = () => {
+    draftRevisionRef.current += 1;
+  };
+
+  const applyGuideToDraft = (data: {
+    title?: string | null;
+    subtitle?: string | null;
+    notice?: string | null;
+    academicYear?: string | null;
+    content?: string | null;
+    isPublished?: boolean | null;
+  }) => {
+    setTitle(data.title || "");
+    setSubtitle(data.subtitle || "");
+    setNotice(data.notice || "");
+    setAcademicYear(data.academicYear || "2026");
+    setContent(data.content || "");
+    setIsPublished(data.isPublished ?? true);
+  };
+
   useEffect(() => {
-    if (guide) {
-      setTitle(guide.title || "");
-      setSubtitle(guide.subtitle || "");
-      setNotice(guide.notice || "");
-      setAcademicYear(guide.academicYear || "2026");
-      setContent(guide.content || "");
-      setIsPublished(guide.isPublished ?? true);
-    }
+    if (!guide || hasHydratedRef.current) return;
+    applyGuideToDraft(guide);
+    hasHydratedRef.current = true;
   }, [guide]);
 
   const saveMutation = useMutation({
-    mutationFn: updateKcetCounsellingGuide,
-    onSuccess: (updated) => {
+    mutationFn: async (payload: {
+      data: Parameters<typeof updateKcetCounsellingGuide>[0];
+      revision: number;
+    }) => {
+      const updated = await updateKcetCounsellingGuide(payload.data);
+      return { updated, revision: payload.revision };
+    },
+    onSuccess: ({ updated, revision }) => {
       queryClient.setQueryData(["kcet-admin-counselling-guide"], updated);
       queryClient.invalidateQueries({ queryKey: ["kcet-counselling-guide"] });
+      if (draftRevisionRef.current === revision) {
+        applyGuideToDraft(updated);
+      }
       toast({
         title: "Counselling Guide Saved!",
         description: "Your changes are now live on the public KCET Counselling section.",
@@ -82,13 +115,17 @@ export default function KcetAdminCounselling() {
       });
       return;
     }
+    const revision = draftRevisionRef.current;
     saveMutation.mutate({
-      title: title.trim() || "Official KCET 2026 KEA Counselling Guide",
-      subtitle: subtitle.trim() || null,
-      notice: notice.trim() || null,
-      academicYear: academicYear.trim() || "2026",
-      content: content.trim(),
-      isPublished,
+      revision,
+      data: {
+        title: title.trim() || "Official KCET 2026 KEA Counselling Guide",
+        subtitle: subtitle.trim() || null,
+        notice: notice.trim() || null,
+        academicYear: academicYear.trim() || "2026",
+        content: content.trim(),
+        isPublished,
+      },
     });
   };
 
@@ -98,6 +135,28 @@ export default function KcetAdminCounselling() {
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-48 w-full rounded-2xl" />
         <Skeleton className="h-96 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (isError || !guide) {
+    return (
+      <div className="max-w-xl mx-auto mt-10 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/60 dark:bg-rose-950/20 p-6 text-center space-y-4">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400">
+          <AlertTriangle className="h-5 w-5" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-base font-bold text-[#0f172a] dark:text-white">
+            Failed to Load Counselling Guide
+          </h2>
+          <p className="text-xs text-[#64748b] dark:text-slate-400">
+            {(error as Error)?.message || "Could not fetch the current guide from the server."}
+          </p>
+        </div>
+        <Button onClick={() => refetch()} variant="outline" size="sm" className="gap-1.5 text-xs">
+          <RotateCcw className="h-3.5 w-3.5" />
+          <span>Retry</span>
+        </Button>
       </div>
     );
   }
@@ -155,7 +214,10 @@ export default function KcetAdminCounselling() {
               <Input
                 id="guide-title"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  bumpRevision();
+                  setTitle(e.target.value);
+                }}
                 placeholder="e.g. Official KCET 2026 KEA Counselling Guide"
                 className="h-9 text-xs"
               />
@@ -168,7 +230,10 @@ export default function KcetAdminCounselling() {
               <Input
                 id="academic-year"
                 value={academicYear}
-                onChange={(e) => setAcademicYear(e.target.value)}
+                onChange={(e) => {
+                  bumpRevision();
+                  setAcademicYear(e.target.value);
+                }}
                 placeholder="2026"
                 className="h-9 text-xs font-mono"
               />
@@ -182,7 +247,10 @@ export default function KcetAdminCounselling() {
             <Input
               id="guide-subtitle"
               value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
+              onChange={(e) => {
+                bumpRevision();
+                setSubtitle(e.target.value);
+              }}
               placeholder="Step-by-step breakdown of seats, verification slip, option entry, mock round, and college admission"
               className="h-9 text-xs"
             />
@@ -200,7 +268,10 @@ export default function KcetAdminCounselling() {
             <Textarea
               id="guide-notice"
               value={notice}
-              onChange={(e) => setNotice(e.target.value)}
+              onChange={(e) => {
+                bumpRevision();
+                setNotice(e.target.value);
+              }}
               placeholder="e.g. Pre-Round update: Currently removed by KEA for 2026. Computer Science seat cap (900 seats/college) order is yet to be officially issued."
               rows={2}
               className="text-xs resize-y"
@@ -214,7 +285,13 @@ export default function KcetAdminCounselling() {
                 When enabled, this guide is visible to all students on the public KCET site.
               </p>
             </div>
-            <Switch checked={isPublished} onCheckedChange={setIsPublished} />
+            <Switch
+              checked={isPublished}
+              onCheckedChange={(checked) => {
+                bumpRevision();
+                setIsPublished(checked);
+              }}
+            />
           </div>
         </div>
 
@@ -258,7 +335,10 @@ export default function KcetAdminCounselling() {
               <div className="space-y-2">
                 <Textarea
                   value={content}
-                  onChange={(e) => setContent(e.target.value)}
+                  onChange={(e) => {
+                    bumpRevision();
+                    setContent(e.target.value);
+                  }}
                   placeholder="Enter the full counselling guide in Markdown format..."
                   rows={26}
                   className="font-mono text-xs leading-relaxed resize-y min-h-[460px] bg-[#fafcff] dark:bg-[#050814] border-[#cbd5e1] dark:border-slate-800"
@@ -268,8 +348,8 @@ export default function KcetAdminCounselling() {
                 </p>
               </div>
             ) : (
-              <div className="prose prose-slate dark:prose-invert max-w-none text-xs sm:text-sm whitespace-pre-wrap font-sans p-4 rounded-xl bg-[#f8fafc] dark:bg-[#050814] border border-[#e2e8f0] dark:border-slate-800 min-h-[460px]">
-                {content}
+              <div className="p-4 sm:p-6 rounded-xl bg-[#f8fafc] dark:bg-[#050814] border border-[#e2e8f0] dark:border-slate-800 min-h-[460px]">
+                <SafeMarkdown content={content} />
               </div>
             )}
           </div>

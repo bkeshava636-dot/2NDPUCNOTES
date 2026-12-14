@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { SeoHead } from "@/components/seo-head";
+import { SafeMarkdown } from "@/components/safe-markdown";
 import { fetchKcetCounsellingGuide } from "@/lib/kcet-api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -36,24 +37,54 @@ export default function KcetCounsellingPage() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<string>("all");
 
-  const { data: guide, isLoading } = useQuery({
+  const {
+    data: guide,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["kcet-counselling-guide"],
     queryFn: fetchKcetCounsellingGuide,
     staleTime: 60_000,
+    retry: (failureCount, err: any) =>
+      !String(err?.message || "").toLowerCase().includes("unavailable") &&
+      failureCount < 2,
   });
 
-  const handleShare = () => {
+  const handleShare = async () => {
     if (typeof navigator !== "undefined" && navigator.share) {
-      navigator.share({
-        title: guide?.title || "KCET 2026 KEA Counselling Guide",
-        text: "Official 2026 KEA KCET counselling process, option entry rules, and shopping strategy breakdown.",
-        url: window.location.href,
-      }).catch(() => {});
-    } else {
-      navigator.clipboard?.writeText?.(window.location.href);
+      try {
+        await navigator.share({
+          title: guide?.title || "KCET 2026 KEA Counselling Guide",
+          text: "Official 2026 KEA KCET counselling process, option entry rules, and shopping strategy breakdown.",
+          url: window.location.href,
+        });
+      } catch {
+        // User cancelled or native share sheet dismissed
+      }
+      return;
+    }
+
+    if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+      toast({
+        title: "Copy Unavailable",
+        description: "Clipboard access is not supported in this browser.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(window.location.href);
       toast({
         title: "Link Copied!",
         description: "KCET Counselling Guide link copied to clipboard.",
+      });
+    } catch {
+      toast({
+        title: "Copy Failed",
+        description: "Could not copy the link. Please copy the URL from your address bar.",
+        variant: "destructive",
       });
     }
   };
@@ -63,6 +94,51 @@ export default function KcetCounsellingPage() {
       window.print();
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="container max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-10 space-y-6">
+        <Skeleton className="h-8 w-44" />
+        <Skeleton className="h-56 w-full rounded-3xl" />
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-96 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (isError || !guide || !guide.isPublished) {
+    return (
+      <div className="container max-w-3xl mx-auto px-3 sm:px-4 py-12">
+        <SeoHead
+          title="KCET Counselling Guide Unavailable | 2PUC"
+          description="The KCET counselling guide is currently unavailable."
+          canonicalPath="/kcet/counselling"
+        />
+        <div className="rounded-3xl border border-[#e2e8f0] dark:border-slate-800 bg-white dark:bg-[#090f24] p-8 text-center space-y-4 shadow-xs">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">
+            <AlertTriangle className="h-6 w-6" />
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#0f172a] dark:text-white">
+            KCET Counselling Guide Currently Unavailable
+          </h1>
+          <p className="text-xs sm:text-sm text-[#64748b] dark:text-slate-400 max-w-md mx-auto">
+            This guide has been temporarily unpublished for updates or could not be loaded right now.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link href="/kcet">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to KCET Arena</span>
+              </Button>
+            </Link>
+            <Button onClick={() => refetch()} size="sm" className="text-xs">
+              Try Again
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-10 space-y-8 sm:space-y-10">
@@ -157,6 +233,33 @@ export default function KcetCounsellingPage() {
           </div>
         </section>
       )}
+
+      {/* Official Admin-Editable Counselling Guide Content */}
+      {guide.content && (
+        <section className="rounded-3xl border border-[#e2e8f0] dark:border-slate-800 bg-white dark:bg-[#090f24] p-5 sm:p-8 shadow-2xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e8f0] dark:border-slate-800 pb-3">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-sky-700 dark:text-cyan-300 uppercase tracking-wider">
+              <FileCheck2 className="h-3.5 w-3.5" />
+              <span>Official KEA Process &amp; Instructions</span>
+            </div>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-mono border-sky-200 dark:border-cyan-500/30 text-sky-700 dark:text-cyan-300"
+            >
+              Updated for {guide.academicYear || "2026"}
+            </Badge>
+          </div>
+          <SafeMarkdown content={guide.content} />
+        </section>
+      )}
+
+      {/* Supplemental Visual Quick-Reference Summary */}
+      <div className="pt-2">
+        <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#64748b] dark:text-slate-400 uppercase tracking-wider">
+          <Layers className="h-3.5 w-3.5" />
+          <span>Visual Quick-Reference Summary</span>
+        </div>
+      </div>
 
       {/* Visual Infographic 1: The 3 Entrance Tracks */}
       <section className="space-y-4">

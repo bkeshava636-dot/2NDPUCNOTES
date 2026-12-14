@@ -181,22 +181,15 @@ router.get("/kcet/counselling", async (req, res) => {
       .where(eq(kcetCounsellingTable.isPublished, true))
       .limit(1);
 
-    if (guide) {
-      res.json(guide);
+    if (!guide) {
+      res.status(404).json({ error: "KCET counselling guide is currently unavailable" });
       return;
     }
 
-    const [seeded] = await db
-      .insert(kcetCounsellingTable)
-      .values(DEFAULT_KCET_COUNSELLING_GUIDE)
-      .onConflictDoNothing()
-      .returning();
-
-    const fallback = seeded || (await db.select().from(kcetCounsellingTable).limit(1))[0];
-    res.json(fallback || DEFAULT_KCET_COUNSELLING_GUIDE);
+    res.json(guide);
   } catch (err: any) {
     req.log?.error?.(err, "Failed to fetch KCET counselling guide");
-    res.json(DEFAULT_KCET_COUNSELLING_GUIDE);
+    res.status(500).json({ error: "Failed to fetch KCET counselling guide" });
   }
 });
 
