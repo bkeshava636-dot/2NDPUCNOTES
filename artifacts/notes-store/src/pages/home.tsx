@@ -142,20 +142,26 @@ export default function Home() {
         canonicalPath="/"
       />
       {/* ── Hero Section ── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#f8fafc] via-[#f1f5f9]/40 to-white dark:from-[#0B0F19] dark:via-[#111827] dark:to-[#0B0F19] border-b border-[#e2e8f0]/80 dark:border-[#293548] pt-5 pb-6 sm:pt-8 sm:pb-9 px-4">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#f8fafc] via-white to-white dark:from-[#0B0F19] dark:via-[#0F1524] dark:to-[#0B0F19] border-b border-[#e2e8f0]/70 dark:border-[#293548]/80 pt-7 pb-8 sm:pt-11 sm:pb-12 px-4">
         <div className="max-w-2xl mx-auto text-center">
           {/* Main 2PUC Brand Heading */}
-          <div className="inline-flex items-center justify-center gap-2 mb-4">
+          <div className="inline-flex flex-col items-center gap-2 mb-5">
             <h1 className="text-4xl sm:text-5xl font-black text-[#0f172a] dark:text-[#F1F5F9] tracking-tight select-none inline-flex items-baseline justify-center">
               <span className="text-[#2563eb] dark:text-[#818CF8]">2</span>
               <span>PUC</span>
             </h1>
+            <p className="text-xs sm:text-sm font-medium text-[#64748b] dark:text-[#A1AEC2]">
+              {t(
+                "Karnataka 2nd PUC Notes, Blueprints & Model Papers",
+                "ಕರ್ನಾಟಕ ದ್ವಿತೀಯ ಪಿಯುಸಿ ನೋಟ್ಸ್, ಬ್ಲೂಪ್ರಿಂಟ್ & ಮಾದರಿ ಪತ್ರಿಕೆಗಳು"
+              )}
+            </p>
           </div>
 
           {/* Search Form */}
           <form
             onSubmit={handleSearch}
-            className="relative max-w-xl mx-auto flex items-center bg-white dark:bg-[#151D2E] rounded-xl border border-[#cbd5e1] dark:border-[#293548] p-1.5 shadow-xs focus-within:border-[#2563eb] dark:focus-within:border-[#818CF8] focus-within:ring-2 focus-within:ring-[#2563eb]/20 dark:focus-within:ring-[#818CF8]/25 transition-all"
+            className="relative max-w-xl mx-auto flex items-center bg-white dark:bg-[#151D2E] rounded-2xl border border-[#cbd5e1]/90 dark:border-[#293548] p-1.5 shadow-sm focus-within:border-[#2563eb] dark:focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-[#2563eb]/10 dark:focus-within:ring-[#818CF8]/15 transition-all"
           >
             <div className="pl-3 sm:pl-3.5 text-[#94a3b8] dark:text-[#64748b]">
               <Search className="h-4 w-4" />
@@ -284,38 +290,30 @@ export default function Home() {
 
         {/* ── PART 1: Browse by Subject ── */}
         {!submitted && (
-          <section id="browse-by-subject" className="space-y-6 scroll-mt-20">
-            <div className="border-b border-[#eef2f6] dark:border-[#293548] pb-3">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#0f172a] dark:text-[#F1F5F9] tracking-tight">
-                {t("Browse by Subject", "ವಿಷಯವಾರು ಅಧ್ಯಯನ ಸಾಮಗ್ರಿಗಳು")}
+          <section id="browse-by-subject" className="space-y-5 scroll-mt-20">
+            <div className="flex items-end justify-between border-b border-[#eef2f6] dark:border-[#293548] pb-2.5">
+              <h2 className="text-lg sm:text-xl font-bold text-[#0f172a] dark:text-[#F1F5F9] tracking-tight">
+                {t("Subjects", "ವಿಷಯಗಳು")}
               </h2>
-              <p className="text-xs sm:text-sm text-[#64748b] dark:text-[#A1AEC2] mt-0.5">
-                {t(
-                  "Curriculum-aligned 2nd PUC Science notes, formulas, schemes, and literature guides",
-                  "ಕರ್ನಾಟಕ ದ್ವಿತೀಯ ಪಿಯುಸಿ ಪಠ್ಯಕ್ರಮಕ್ಕೆ ಅನುಗುಣವಾದ ಅಧ್ಯಯನ ನೋಟ್ಸ್‌ಗಳು"
-                )}
-              </p>
+              <span className="text-[11px] font-medium text-[#64748b] dark:text-[#A1AEC2]">
+                {t("NCERT & KSEAB Aligned", "ಪಠ್ಯಕ್ರಮ ಆಧಾರಿತ")}
+              </span>
             </div>
 
             {/* A. Science Subjects (5 items balanced on grid) */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#2563eb] dark:text-[#818CF8] bg-[#eff6ff] dark:bg-[#1C2638] px-2.5 py-0.5 rounded border border-[#bfdbfe] dark:border-[#293548]">
-                  {t("Science Subjects", "ವಿಜ್ಞಾನ ವಿಷಯಗಳು")}
-                </span>
-                <span className="text-xs text-[#64748b] dark:text-[#A1AEC2]">
-                  {t("Physics, Chemistry, Mathematics, Biology & Computer Science", "ಭೌತ, ರಸಾಯನ, ಗಣಿತ, ಜೀವಶಾಸ್ತ್ರ & ಗಣಕ ವಿಜ್ಞಾನ")}
-                </span>
-              </div>
+            <div className="space-y-2.5">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#2563eb] dark:text-[#818CF8]">
+                {t("Science", "ವಿಜ್ಞಾನ")}
+              </span>
 
               {sectionsLoading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <Skeleton key={i} className="h-24 rounded-xl" />
+                    <Skeleton key={i} className="h-22 rounded-2xl" />
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                   {scienceSections.map((subj) => {
                     const Icon = subj.icon;
                     const theme = subj.theme;
@@ -327,26 +325,26 @@ export default function Home() {
                         onFocus={() => prefetchSubject(subj.name)}
                       >
                         <div
-                          className={`group h-full ${theme.bg} border ${theme.border} ${theme.hoverBorder} rounded-xl p-3.5 sm:p-4 transition-all cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-xs active:scale-[0.98] min-h-[98px] sm:min-h-[104px]`}
+                          className={`group h-full ${theme.bg} border ${theme.border} ${theme.hoverBorder} rounded-2xl p-3.5 sm:p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] min-h-[92px]`}
                         >
-                          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <div
-                              className={`flex h-8 w-8 sm:h-8.5 sm:w-8.5 shrink-0 items-center justify-center rounded-lg ${theme.iconBg} ${theme.iconColor} shadow-2xs border border-white/60`}
+                              className={`flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconColor} shadow-2xs border border-white/60`}
                             >
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className={`font-bold text-[13px] sm:text-sm ${theme.titleColor} leading-snug line-clamp-2`}>
+                              <h3 className={`font-bold text-[13px] sm:text-sm ${theme.titleColor} leading-snug line-clamp-1`}>
                                 {language === "kn" ? subj.kannadaName : subj.name}
                               </h3>
-                              <p className={`text-[11px] sm:text-xs ${theme.countColor} font-medium mt-0.5`}>
+                              <p className={`text-[11px] ${theme.countColor} font-medium mt-0.5`}>
                                 {subj.cardCount !== undefined
-                                  ? `${subj.cardCount} resources`
-                                  : t("View notes", "ನೋಟ್ಸ್ ನೋಡಿ")}
+                                  ? `${subj.cardCount} PDFs`
+                                  : t("Explore", "ನೋಡಿ")}
                               </p>
                             </div>
                           </div>
-                          <div className="flex items-center justify-end text-[10px] font-semibold text-[#2563eb] dark:text-[#818CF8] mt-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center justify-end text-[10px] font-semibold text-[#2563eb] dark:text-[#818CF8] mt-1 opacity-70 group-hover:opacity-100 transition-opacity">
                             <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                           </div>
                         </div>
@@ -358,24 +356,19 @@ export default function Home() {
             </div>
 
             {/* B. Languages (4 items balanced in 4 columns) */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#6d28d9] dark:text-[#a78bfa] bg-[#f5f3ff] dark:bg-[#1C2638] px-2.5 py-0.5 rounded border border-[#ede9fe] dark:border-[#293548]">
-                  {t("Languages", "ಭಾಷಾ ವಿಷಯಗಳು")}
-                </span>
-                <span className="text-xs text-[#64748b] dark:text-[#A1AEC2]">
-                  {t("Kannada, English, Hindi & Sanskrit Literature and Grammar", "ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ & ಸಂಸ್ಕೃತ ಸಾಹಿತ್ಯ ಮತ್ತು ವ್ಯಾಕರಣ")}
-                </span>
-              </div>
+            <div className="space-y-2.5 pt-1">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#6d28d9] dark:text-[#a78bfa]">
+                {t("Languages", "ಭಾಷೆಗಳು")}
+              </span>
 
               {sectionsLoading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[1, 2, 3, 4].map((i) => (
-                    <Skeleton key={i} className="h-24 rounded-xl" />
+                    <Skeleton key={i} className="h-22 rounded-2xl" />
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {languageSections.map((subj) => {
                     const Icon = subj.icon;
                     const theme = subj.theme;
@@ -387,26 +380,26 @@ export default function Home() {
                         onFocus={() => prefetchSubject(subj.name)}
                       >
                         <div
-                          className={`group h-full ${theme.bg} border ${theme.border} ${theme.hoverBorder} rounded-xl p-3.5 sm:p-4 transition-all cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-xs active:scale-[0.98] min-h-[98px] sm:min-h-[104px]`}
+                          className={`group h-full ${theme.bg} border ${theme.border} ${theme.hoverBorder} rounded-2xl p-3.5 sm:p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] min-h-[92px]`}
                         >
-                          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <div
-                              className={`flex h-8 w-8 sm:h-8.5 sm:w-8.5 shrink-0 items-center justify-center rounded-lg ${theme.iconBg} ${theme.iconColor} shadow-2xs border border-white/60`}
+                              className={`flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconColor} shadow-2xs border border-white/60`}
                             >
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className={`font-bold text-[13px] sm:text-sm ${theme.titleColor} leading-snug line-clamp-2`}>
+                              <h3 className={`font-bold text-[13px] sm:text-sm ${theme.titleColor} leading-snug line-clamp-1`}>
                                 {language === "kn" ? subj.kannadaName : subj.name}
                               </h3>
-                              <p className={`text-[11px] sm:text-xs ${theme.countColor} font-medium mt-0.5`}>
+                              <p className={`text-[11px] ${theme.countColor} font-medium mt-0.5`}>
                                 {subj.cardCount !== undefined
-                                  ? `${subj.cardCount} resources`
-                                  : t("View notes", "ನೋಟ್ಸ್ ನೋಡಿ")}
+                                  ? `${subj.cardCount} PDFs`
+                                  : t("Explore", "ನೋಡಿ")}
                               </p>
                             </div>
                           </div>
-                          <div className="flex items-center justify-end text-[10px] font-semibold text-[#6d28d9] dark:text-[#a78bfa] mt-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center justify-end text-[10px] font-semibold text-[#6d28d9] dark:text-[#a78bfa] mt-1 opacity-70 group-hover:opacity-100 transition-opacity">
                             <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                           </div>
                         </div>
@@ -419,28 +412,19 @@ export default function Home() {
           </section>
         )}
 
-        {/* ── PART 2: Browse by Resource Type (Explicit Heading & Balanced 7 Cards) ── */}
+        {/* ── PART 2: Browse by Resource Type (Compact Premium Tiles) ── */}
         {!submitted && (
-          <section id="resource-types" className="space-y-5 scroll-mt-20">
-            <div className="border-b border-[#eef2f6] dark:border-[#293548] pb-3">
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-bold text-[#0f172a] dark:text-[#F1F5F9] tracking-tight">
-                  {t("Browse by Resource Type", "ಸಂಪನ್ಮೂಲ ಪ್ರಕಾರವಾರು ಹುಡುಕಿ")}
-                </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#eff6ff] dark:bg-[#1C2638] text-[#2563eb] dark:text-[#818CF8] border border-[#bfdbfe] dark:border-[#293548]">
-                  {RESOURCE_CATEGORIES.length} {t("Formats", "ಪ್ರಕಾರಗಳು")}
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-[#64748b] dark:text-[#A1AEC2] mt-0.5">
-                {t(
-                  "Filter Karnataka 2nd PUC materials by notes, exam format, blueprint paper, or question bank",
-                  "ಪರೀಕ್ಷಾ ಮಾದರಿ, ಬ್ಲೂಪ್ರಿಂಟ್ ಅಥವಾ ಹಿಂದಿನ ವರ್ಷದ ಪತ್ರಿಕೆಗಳ ಪ್ರಕಾರ ಹುಡುಕಿ"
-                )}
-              </p>
+          <section id="resource-types" className="space-y-4 scroll-mt-20">
+            <div className="flex items-end justify-between border-b border-[#eef2f6] dark:border-[#293548] pb-2.5">
+              <h2 className="text-lg sm:text-xl font-bold text-[#0f172a] dark:text-[#F1F5F9] tracking-tight">
+                {t("Study Formats", "ಸಂಪನ್ಮೂಲ ಪ್ರಕಾರಗಳು")}
+              </h2>
+              <span className="text-[11px] font-medium text-[#64748b] dark:text-[#A1AEC2]">
+                {RESOURCE_CATEGORIES.length} {t("Categories", "ವಿಭಾಗಗಳು")}
+              </span>
             </div>
 
-            {/* Responsive grid handling all categories cleanly across all devices */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {RESOURCE_CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 return (
@@ -451,33 +435,25 @@ export default function Home() {
                     onFocus={prefetchCategory}
                   >
                     <div
-                      className={`group h-full bg-white dark:bg-[#151D2E] border border-[#e2e8f0] dark:border-[#293548] ${cat.theme.hoverBorder} dark:hover:border-[#818CF8]/50 hover:bg-[#fafcff] dark:hover:bg-[#1C2638] rounded-xl p-4 sm:p-5 transition-all cursor-pointer flex flex-col justify-between shadow-xs hover:shadow-sm active:scale-[0.99]`}
+                      className={`group h-full bg-white dark:bg-[#151D2E] border border-[#e2e8f0] dark:border-[#293548] ${cat.theme.hoverBorder} dark:hover:border-[#818CF8]/50 hover:bg-[#fafcff] dark:hover:bg-[#1C2638] rounded-2xl p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98]`}
                     >
-                      <div>
-                        <div className="flex items-center justify-between mb-2.5">
-                          <div
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${cat.theme.iconBg} ${cat.theme.iconText} border border-slate-100 dark:border-transparent shadow-2xs`}
-                          >
-                            <Icon className="h-4.5 w-4.5" />
-                          </div>
-                          <span
-                            className={`text-[10px] font-semibold ${cat.theme.badgeText} ${cat.theme.badgeBg} px-2 py-0.5 rounded border ${cat.theme.badgeBorder}`}
-                          >
-                            {cat.badge}
-                          </span>
+                      <div className="flex items-center justify-between mb-3">
+                        <div
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${cat.theme.iconBg} ${cat.theme.iconText} border border-slate-100 dark:border-transparent`}
+                        >
+                          <Icon className="h-4.5 w-4.5" />
                         </div>
-                        <h3 className="font-bold text-sm sm:text-base text-[#0f172a] dark:text-[#F1F5F9] mt-2 mb-1 group-hover:text-[#2563eb] dark:group-hover:text-[#818CF8] transition-colors">
+                        <span
+                          className={`text-[10px] font-semibold ${cat.theme.badgeText} ${cat.theme.badgeBg} px-2 py-0.5 rounded-full border ${cat.theme.badgeBorder}`}
+                        >
+                          {cat.badge}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-bold text-xs sm:text-sm text-[#0f172a] dark:text-[#F1F5F9] group-hover:text-[#2563eb] dark:group-hover:text-[#818CF8] transition-colors line-clamp-1">
                           {language === "kn" ? cat.kannadaTitle : cat.title}
                         </h3>
-                        <p className="text-xs sm:text-[13px] text-[#64748b] dark:text-[#A1AEC2] mt-1.5 leading-relaxed line-clamp-3">
-                          {cat.desc}
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-end pt-3 mt-3 border-t border-[#f1f5f9] dark:border-[#293548] text-xs font-semibold text-[#2563eb] dark:text-[#818CF8]">
-                        <span className="flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                          <span>{t("Explore", "ವೀಕ್ಷಿಸಿ")}</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#94a3b8] group-hover:text-[#2563eb] dark:group-hover:text-[#818CF8] group-hover:translate-x-0.5 transition-all" />
                       </div>
                     </div>
                   </Link>
