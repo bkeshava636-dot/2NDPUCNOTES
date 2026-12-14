@@ -1,5 +1,6 @@
 import { SeoHead } from "@/components/seo-head";
 import { HomeFaqAndGuide } from "@/components/home-faq-and-guide";
+import { PucUpdatesFeed } from "@/components/puc-updates-feed";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { useListSections, useListCards, listCards } from "@workspace/api-client-react";
@@ -277,6 +278,9 @@ export default function Home() {
             )}
           </section>
         )}
+
+        {/* ── Official KSEAB 2nd PUC News & Updates (Last 30 Days) ── */}
+        {!submitted && <PucUpdatesFeed />}
 
         {/* ── PART 1: Browse by Subject ── */}
         {!submitted && (

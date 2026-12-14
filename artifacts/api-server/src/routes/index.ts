@@ -5,6 +5,7 @@ import checkoutRouter from "./checkout";
 import purchasesRouter from "./purchases";
 import adminRouter from "./admin";
 import kcetRouter from "./kcet";
+import updatesRouter from "./updates";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(checkoutRouter);
 router.use(purchasesRouter);
 router.use(adminRouter);
 router.use(kcetRouter);
+router.use(updatesRouter);
 
 export default router;
