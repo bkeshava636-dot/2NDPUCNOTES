@@ -141,6 +141,7 @@ export default function CategoryPage() {
   const [activeSubtype, setActiveSubtype] = useState<string>("all");
   const [activeYear, setActiveYear] = useState<string>("all");
   const [priceFilter, setPriceFilter] = useState<"all" | "free" | "paid">("all");
+  const [previewCard, setPreviewCard] = useState<CardType | null>(null);
 
   const { data: sections } = useListSections();
 
@@ -160,7 +161,7 @@ export default function CategoryPage() {
   const subjectList = meta?.isPracticalOnly ? PRACTICAL_CORE_SUBJECTS : ALL_SUBJECTS;
 
   // Fetch all cards
-  const { data: allCards, isLoading } = useListCards(
+  const { data: allCards, isLoading, isError, refetch } = useListCards(
     activeSubject !== "all" ? { subject: activeSubject } : {},
     {
       query: {
@@ -449,6 +450,11 @@ export default function CategoryPage() {
       {/* Compact FileRows List */}
       {isLoading ? (
         <FileRowSkeleton count={5} />
+      ) : isError ? (
+        <ListErrorState
+          title={t("Unable to load resources", "ಸಂಪನ್ಮೂಲಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ")}
+          onRetry={() => refetch()}
+        />
       ) : filteredCards.length === 0 ? (
         <ListEmptyState
           title={t("No resources found", "ಯಾವುದೇ ಸಂಪನ್ಮೂಲ ಕಂಡುಬಂದಿಲ್ಲ")}
@@ -497,6 +503,11 @@ export default function CategoryPage() {
                 originalPriceLabel={hasDiscount ? formatRupees(card.pricePaise) : null}
                 isFree={card.isFree}
                 href={`/card/${card.id}`}
+                onView={
+                  card.isFree && card.pdfFileKey
+                    ? () => setPreviewCard(card)
+                    : undefined
+                }
                 viewLabel={t("View", "ನೋಡಿ")}
                 downloadLabel={t("Download", "ಡೌನ್‌ಲೋಡ್")}
                 primaryActionLabel={t("Buy", "ಖರೀದಿಸಿ")}
@@ -508,6 +519,14 @@ export default function CategoryPage() {
 
       {/* Category Academic Guide */}
       <CategoryAcademicGuide slug={slug} categoryTitle={displayTitle} />
+
+      {previewCard && (
+        <FreePdfPreviewDialog
+          card={previewCard}
+          open={Boolean(previewCard)}
+          onOpenChange={(open) => !open && setPreviewCard(null)}
+        />
+      )}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export default function KcetCategoryPage() {
     staleTime: 60_000,
   });
 
-  const { data: allMaterials, isLoading: materialsLoading } = useQuery({
+  const { data: allMaterials, isLoading: materialsLoading, isError: materialsError, refetch: refetchMaterials } = useQuery({
     queryKey: ["kcet-materials"],
     queryFn: () => fetchKcetMaterials(),
     staleTime: 30_000,
@@ -82,33 +82,31 @@ export default function KcetCategoryPage() {
 
       {/* Category Header Banner */}
       {categoriesLoading ? (
-        <Skeleton className="h-36 rounded-3xl" />
+        <Skeleton className="h-36 rounded-2xl" />
       ) : (
-        <section className="relative rounded-3xl border border-sky-200 dark:border-cyan-500/30 bg-gradient-to-br from-[#eff8ff] via-white to-[#eef2ff] dark:from-[#0a1128] dark:via-[#070b1d] dark:to-[#110a28] p-6 sm:p-8 overflow-hidden shadow-xs dark:shadow-[0_0_40px_rgba(6,182,212,0.1)]">
-          <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-sky-400/15 dark:bg-cyan-500/15 blur-3xl" />
-
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="rounded-2xl border border-[#E2E8F0] dark:border-[#293548] bg-white dark:bg-[#151D2E] p-6 sm:p-8 shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-600 dark:from-cyan-500 dark:to-violet-600 text-white shadow-sm">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F7F8FA] dark:bg-[#1C2638] text-[#2F5BEA] dark:text-[#60A5FA] border border-[#E2E8F0] dark:border-[#293548]">
                 <KcetDynamicIcon name={matchedCategory?.iconName || "Layers"} className="h-6 w-6" />
               </div>
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-sky-700 dark:text-cyan-300 uppercase tracking-wider">
-                  <Layers className="h-3 w-3" />
+                <div className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2F5BEA] dark:text-[#60A5FA]">
+                  <Layers className="h-3.5 w-3.5" />
                   <span>KCET Category</span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#0f172a] dark:text-white">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#14213D] dark:text-[#F1F5F9]">
                   {categoryTitle}
                 </h1>
-                <p className="text-xs sm:text-sm text-[#475569] dark:text-slate-300 max-w-2xl leading-relaxed">
+                <p className="text-[13px] sm:text-sm text-[#475569] dark:text-[#94A3B8] max-w-2xl leading-relaxed">
                   {matchedCategory?.description ||
                     `Browse verified KCET ${categoryTitle} organized by subject, chapter, and exam year.`}
                 </p>
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 self-start sm:self-center px-3.5 py-2 rounded-xl bg-white/90 dark:bg-white/5 border border-[#e2e8f0] dark:border-white/10 text-xs font-mono font-bold text-[#0f172a] dark:text-white shrink-0 shadow-2xs">
-              <Sparkles className="h-3.5 w-3.5 text-sky-600 dark:text-cyan-400" />
+            <div className="inline-flex items-center gap-1.5 self-start sm:self-center px-3.5 py-2 rounded-xl bg-[#F7F8FA] dark:bg-[#1C2638] border border-[#E2E8F0] dark:border-[#293548] text-[13px] font-semibold text-[#14213D] dark:text-[#F1F5F9] shrink-0">
+              <Sparkles className="h-4 w-4 text-[#2F5BEA] dark:text-[#60A5FA]" />
               <span>{categoryMaterialsCount} PDFs</span>
             </div>
           </div>
@@ -122,6 +120,8 @@ export default function KcetCategoryPage() {
         categories={categories || []}
         lockedCategory={matchedCategory?.name || categoryTitle}
         isLoading={materialsLoading || categoriesLoading}
+        isError={materialsError}
+        onRetry={() => refetchMaterials()}
         searchPlaceholder={`Search inside KCET ${categoryTitle}...`}
       />
     </div>
