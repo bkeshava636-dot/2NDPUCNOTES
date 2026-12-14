@@ -1,11 +1,27 @@
 import { MouseEvent } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAppMode } from "@/lib/app-mode-context";
+import {
+  fetchKcetStats,
+  fetchKcetSubjects,
+  fetchKcetCategories,
+  fetchKcetMaterials,
+} from "@/lib/kcet-api";
 
 export function ModeTogglePill({ className = "" }: { className?: string }) {
   const { mode, isKcet, transitionState, switchMode } = useAppMode();
   const [location, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+
+  const prefetchKcet = () => {
+    if (isKcet) return;
+    queryClient.prefetchQuery({ queryKey: ["kcet-stats"], queryFn: fetchKcetStats, staleTime: 60_000 });
+    queryClient.prefetchQuery({ queryKey: ["kcet-subjects"], queryFn: fetchKcetSubjects, staleTime: 60_000 });
+    queryClient.prefetchQuery({ queryKey: ["kcet-categories"], queryFn: fetchKcetCategories, staleTime: 60_000 });
+    queryClient.prefetchQuery({ queryKey: ["kcet-materials"], queryFn: () => fetchKcetMaterials(), staleTime: 30_000 });
+  };
 
   const handleToggle = (target: "puc" | "kcet", e: MouseEvent<HTMLButtonElement>) => {
     if (target === mode || transitionState.isTransitioning) return;
@@ -66,6 +82,9 @@ export function ModeTogglePill({ className = "" }: { className?: string }) {
       {/* KCET Option */}
       <button
         type="button"
+        onMouseEnter={prefetchKcet}
+        onFocus={prefetchKcet}
+        onTouchStart={prefetchKcet}
         onClick={(e) => handleToggle("kcet", e)}
         aria-pressed={isKcet}
         className={`relative z-10 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-tight transition-colors duration-200 cursor-pointer flex items-center gap-1 whitespace-nowrap ${

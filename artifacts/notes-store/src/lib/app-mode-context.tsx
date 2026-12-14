@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useRef, ReactNode, MouseEvent } from "react";
+import { createContext, useContext, useEffect, useState, useRef, startTransition, ReactNode, MouseEvent } from "react";
 
 export type AppMode = "puc" | "kcet";
 
@@ -94,20 +94,22 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
       origin,
     });
 
-    // At peak coverage (~500ms), flip active mode & persist smoothly
+    // At peak coverage (~200ms), flip active mode inside startTransition so the swap stays non-blocking
     const t1 = window.setTimeout(() => {
-      setModeState(target);
       try {
         localStorage.setItem(STORAGE_KEY, target);
       } catch {}
-      onMidpoint?.();
+      startTransition(() => {
+        setModeState(target);
+        onMidpoint?.();
+      });
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    }, 500);
+    }, 200);
 
-    // Reveal completed smoothly (~1100ms)
+    // Reveal completed smoothly (~560ms)
     const t2 = window.setTimeout(() => {
       setTransitionState((prev) => ({ ...prev, isTransitioning: false }));
-    }, 1100);
+    }, 560);
 
     timersRef.current.push(t1, t2);
   };
