@@ -13,8 +13,16 @@ import {
   Home as HomeIcon,
   BookOpen,
   Compass,
+  Menu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function KcetLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -57,7 +65,7 @@ export function KcetLayout({ children }: { children: ReactNode }) {
 
             <Link
               href="/kcet"
-              className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#e2e8f0] dark:border-slate-800 hover:opacity-90 transition-opacity shrink-0"
+              className="hidden sm:flex min-h-[44px] items-center gap-2 pl-2 border-l border-[#e2e8f0] dark:border-slate-800 hover:opacity-90 transition-opacity shrink-0"
             >
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 dark:bg-gradient-to-br dark:from-cyan-500/20 dark:to-violet-500/20 border border-sky-200 dark:border-cyan-400/40 text-sky-600 dark:text-cyan-300">
                 <Rocket className="h-3.5 w-3.5" />
@@ -79,13 +87,13 @@ export function KcetLayout({ children }: { children: ReactNode }) {
               variant="ghost"
               size="sm"
               onClick={handleSearchFocus}
-              className="hidden md:flex min-h-[44px] h-11 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#0f172a] dark:hover:text-cyan-300 hover:bg-[#f1f5f9] dark:hover:bg-cyan-500/10 border border-transparent hover:border-[#cbd5e1] dark:hover:border-cyan-500/30 items-center gap-1.5"
+              className="hidden lg:flex min-h-[44px] h-11 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#0f172a] dark:hover:text-cyan-300 hover:bg-[#f1f5f9] dark:hover:bg-cyan-500/10 border border-transparent hover:border-[#cbd5e1] dark:hover:border-cyan-500/30 items-center gap-1.5"
             >
               <Search className="h-3.5 w-3.5 text-sky-600 dark:text-cyan-400" />
               <span>Search KCET</span>
             </Button>
 
-            <Link href="/kcet/counselling" className="hidden sm:inline-flex">
+            <Link href="/kcet/counselling" className="hidden lg:inline-flex">
               <Button
                 variant="ghost"
                 size="sm"
@@ -100,7 +108,7 @@ export function KcetLayout({ children }: { children: ReactNode }) {
               </Button>
             </Link>
 
-            <Link href="/kcet/contribute" className="hidden md:inline-flex">
+            <Link href="/kcet/contribute" className="hidden lg:inline-flex">
               <Button
                 variant="ghost"
                 size="sm"
@@ -121,11 +129,59 @@ export function KcetLayout({ children }: { children: ReactNode }) {
               href={TELEGRAM_LINK}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] h-11 rounded-lg text-xs font-semibold bg-sky-50 dark:bg-cyan-500/10 hover:bg-sky-100 dark:hover:bg-cyan-500/20 text-[#0284c7] dark:text-cyan-300 border border-sky-200 dark:border-cyan-500/30 transition-all"
+              className="inline-flex sm:hidden lg:inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] h-11 rounded-lg text-xs font-semibold bg-sky-50 dark:bg-cyan-500/10 hover:bg-sky-100 dark:hover:bg-cyan-500/20 text-[#0284c7] dark:text-cyan-300 border border-sky-200 dark:border-cyan-500/30 transition-all"
             >
               <Send className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Telegram</span>
             </a>
+
+            {/* Tablet Menu (640px - 1023px): Moves extra links out of header */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="hidden sm:inline-flex lg:hidden min-h-[44px] min-w-[44px] h-11 px-2.5 rounded-lg text-xs font-semibold text-[#334155] dark:text-slate-200 hover:bg-[#f1f5f9] dark:hover:bg-white/10 border border-[#e2e8f0] dark:border-cyan-500/30 items-center justify-center gap-1.5"
+                  aria-label="Open KCET navigation menu"
+                >
+                  <Menu className="h-4 w-4" />
+                  <span>Menu</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 bg-white dark:bg-[#0d1428] border-[#e2e8f0] dark:border-cyan-500/25">
+                <DropdownMenuItem
+                  onClick={handleSearchFocus}
+                  className="min-h-[44px] cursor-pointer flex items-center gap-2 text-xs font-semibold"
+                >
+                  <Search className="h-4 w-4 text-sky-600 dark:text-cyan-400" />
+                  <span>Search KCET</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="min-h-[44px] cursor-pointer">
+                  <Link href="/kcet/counselling" className="flex items-center gap-2 text-xs font-semibold w-full">
+                    <Compass className="h-4 w-4 text-indigo-600 dark:text-cyan-400" />
+                    <span>Counselling 2026</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="min-h-[44px] cursor-pointer">
+                  <Link href="/kcet/contribute" className="flex items-center gap-2 text-xs font-semibold w-full">
+                    <UploadCloud className="h-4 w-4 text-sky-600 dark:text-cyan-400" />
+                    <span>Share Material</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild className="min-h-[44px] cursor-pointer">
+                  <a
+                    href={TELEGRAM_LINK}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 text-xs font-semibold text-[#0284c7] dark:text-cyan-300 w-full"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>Telegram Community</span>
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
         </div>
       </header>

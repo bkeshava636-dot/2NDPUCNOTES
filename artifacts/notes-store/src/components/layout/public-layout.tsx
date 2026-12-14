@@ -3,7 +3,14 @@ import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Footer } from "@/components/footer";
-import { ShoppingBag, Eye, Send, Search, Languages, Clock, Sparkles, UploadCloud, Home as HomeIcon } from "lucide-react";
+import { ShoppingBag, Eye, Send, Search, Languages, Clock, Sparkles, UploadCloud, Home as HomeIcon, Menu } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { BrandLogo } from "@/components/brand-logo";
 import { ModeTogglePill } from "@/components/mode-toggle-pill";
 import { FloatingFeedback } from "@/components/floating-feedback";
@@ -79,7 +86,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     tabIndex={0}
                     role="status"
                     aria-label={`${viewData.count} total site visits to 2PUC notes`}
-                    className="hidden sm:flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-[#f8fafc] dark:bg-[#151D2E] border border-[#cbd5e1] dark:border-[#293548] text-[11px] sm:text-xs font-semibold text-[#334155] dark:text-[#94A3B8] shadow-2xs select-none cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2563eb] dark:focus-visible:ring-[#818CF8]"
+                    className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-[#f8fafc] dark:bg-[#151D2E] border border-[#cbd5e1] dark:border-[#293548] text-[11px] sm:text-xs font-semibold text-[#334155] dark:text-[#94A3B8] shadow-2xs select-none cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2563eb] dark:focus-visible:ring-[#818CF8]"
                   >
                     <Eye className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#2563eb] dark:text-[#818CF8] shrink-0" aria-hidden="true" />
                     <span className="font-mono tracking-tight font-bold">{viewData.count.toLocaleString()}</span>
@@ -102,7 +109,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     tabIndex={0}
                     role="status"
                     aria-label={`5-Hour Pass active: ${remainingTimeFormatted} remaining`}
-                    className="hidden lg:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f0fdf4] border border-[#bbf7d0] text-[11px] font-semibold text-[#15803d] shadow-2xs select-none cursor-default"
+                    className="hidden xl:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f0fdf4] border border-[#bbf7d0] text-[11px] font-semibold text-[#15803d] shadow-2xs select-none cursor-default"
                   >
                     <span className="relative flex h-2 w-2">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -122,7 +129,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               variant="ghost"
               size="sm"
               onClick={handleSearchClick}
-              className="hidden md:flex min-h-[44px] h-11 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-[#A1AEC2] hover:text-[#0f172a] dark:hover:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] items-center gap-1.5"
+              className="hidden lg:flex min-h-[44px] h-11 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-[#A1AEC2] hover:text-[#0f172a] dark:hover:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] items-center gap-1.5"
               aria-label="Search study materials"
               title="Search materials (/)"
             >
@@ -148,12 +155,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             {/* Theme Toggle (Header Desktop/Mobile) */}
             <ThemeToggle />
 
-            {/* Telegram Link */}
+            {/* Telegram Link (Mobile & Desktop; moved into tablet menu at sm-md) */}
             <a
               href={TELEGRAM_LINK}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-2.5 min-h-[44px] min-w-[44px] h-11 rounded-lg text-xs font-semibold text-[#0088cc] dark:text-[#38bdf8] hover:bg-[#0088cc]/10 dark:hover:bg-[#38bdf8]/10 transition-colors"
+              className="inline-flex sm:hidden lg:inline-flex items-center justify-center gap-1 px-1.5 sm:px-2.5 min-h-[44px] min-w-[44px] h-11 rounded-lg text-xs font-semibold text-[#0088cc] dark:text-[#38bdf8] hover:bg-[#0088cc]/10 dark:hover:bg-[#38bdf8]/10 transition-colors"
               aria-label="Join 2PUC Telegram Channel"
               title="Join Telegram Community"
             >
@@ -162,7 +169,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </a>
 
             {/* Desktop Only: Contribute Study Materials */}
-            <Link href="/contribute" className="hidden md:inline-flex">
+            <Link href="/contribute" className="hidden lg:inline-flex">
               <Button
                 variant={location === "/contribute" ? "secondary" : "ghost"}
                 size="sm"
@@ -180,7 +187,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </Link>
 
             {/* Desktop Only: My Purchases */}
-            <Link href="/my-purchases" className="hidden md:inline-flex">
+            <Link href="/my-purchases" className="hidden lg:inline-flex">
               <Button
                 variant={isPurchasesActive ? "secondary" : "ghost"}
                 size="sm"
@@ -195,6 +202,66 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <span>{t("My Purchases", "ನನ್ನ ಖರೀದಿಗಳು")}</span>
               </Button>
             </Link>
+
+            {/* Tablet Menu (640px - 1023px): Moves secondary links & view count out of header */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="hidden sm:inline-flex lg:hidden min-h-[44px] min-w-[44px] h-11 px-2.5 rounded-lg text-xs font-semibold text-[#334155] dark:text-[#F1F5F9] hover:bg-[#f1f5f9] dark:hover:bg-[#1C2638] border border-[#e2e8f0] dark:border-[#293548] items-center justify-center gap-1.5"
+                  aria-label="Open navigation menu"
+                >
+                  <Menu className="h-4 w-4" />
+                  <span>Menu</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 bg-white dark:bg-[#151D2E] border-[#e2e8f0] dark:border-[#293548]">
+                {viewData?.count !== undefined && (
+                  <>
+                    <div className="flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                      <Eye className="h-3.5 w-3.5 text-[#2563eb] dark:text-[#818CF8]" />
+                      <span className="font-mono font-bold text-[#0f172a] dark:text-[#F1F5F9]">
+                        {viewData.count.toLocaleString()}
+                      </span>
+                      <span>total visits</span>
+                    </div>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
+                <DropdownMenuItem
+                  onClick={handleSearchClick}
+                  className="min-h-[44px] cursor-pointer flex items-center gap-2 text-xs font-semibold"
+                >
+                  <Search className="h-4 w-4 text-[#2563eb] dark:text-[#818CF8]" />
+                  <span>{t("Search Materials", "ಹುಡುಕಿ")}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="min-h-[44px] cursor-pointer">
+                  <Link href="/contribute" className="flex items-center gap-2 text-xs font-semibold w-full">
+                    <UploadCloud className="h-4 w-4 text-[#2563eb] dark:text-[#818CF8]" />
+                    <span>{t("Contribute", "ಕೊಡುಗೆ")}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="min-h-[44px] cursor-pointer">
+                  <Link href="/my-purchases" className="flex items-center gap-2 text-xs font-semibold w-full">
+                    <ShoppingBag className="h-4 w-4 text-[#2563eb] dark:text-[#818CF8]" />
+                    <span>{t("My Purchases", "ನನ್ನ ಖರೀದಿಗಳು")}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild className="min-h-[44px] cursor-pointer">
+                  <a
+                    href={TELEGRAM_LINK}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 text-xs font-semibold text-[#0088cc] dark:text-[#38bdf8] w-full"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>Telegram Community</span>
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
         </div>
       </header>
