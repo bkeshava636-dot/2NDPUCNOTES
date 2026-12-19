@@ -82,7 +82,8 @@ function redactSecrets(input: string): string {
 function formatPriceRupees(isFree: boolean, pricePaise: number, discountPaise: number | null): string {
   if (isFree || pricePaise <= 0) return "Free";
   const effective = discountPaise && discountPaise > 0 && discountPaise < pricePaise ? discountPaise : pricePaise;
-  return `₹${Math.round(effective / 100)}`;
+  const rupees = effective / 100;
+  return Number.isInteger(rupees) ? `₹${rupees}` : `₹${rupees.toFixed(2)}`;
 }
 
 const STOP_WORDS = new Set([
@@ -115,7 +116,7 @@ function tokenize(query: string): string[] {
 }
 
 function expandToken(tok: string): string[] {
-  return [tok, ...(SYNONYM_MAP[tok] || [])];
+  return Object.hasOwn(SYNONYM_MAP, tok) ? [tok, ...SYNONYM_MAP[tok]] : [tok];
 }
 
 function scoreTextMatch(text: string, tokens: string[], fullQueryLower: string): number {
@@ -344,14 +345,40 @@ function tryRouteCatalogSearch(
   }
 
   if (topKcetScore > topPucScore || (mentionsKcet && topKcetScore > 0)) {
-    const top = kcetMatches.slice(0, 5).map((x) => x.item);
+    let effectiveKcetMatches = kcetMatches;
+    if (matchedKcetSubject && matchedKcetCategory) {
+      const both = kcetMatches.filter(
+        (x) =>
+          x.item.subject.toLowerCase() === matchedKcetSubject.name.toLowerCase() &&
+          x.item.category.toLowerCase() === matchedKcetCategory.name.toLowerCase()
+      );
+      if (both.length > 0) {
+        effectiveKcetMatches = both;
+      }
+    } else if (matchedKcetSubject) {
+      const subOnly = kcetMatches.filter(
+        (x) => x.item.subject.toLowerCase() === matchedKcetSubject.name.toLowerCase()
+      );
+      if (subOnly.length > 0) {
+        effectiveKcetMatches = subOnly;
+      }
+    } else if (matchedKcetCategory) {
+      const catOnly = kcetMatches.filter(
+        (x) => x.item.category.toLowerCase() === matchedKcetCategory.name.toLowerCase()
+      );
+      if (catOnly.length > 0) {
+        effectiveKcetMatches = catOnly;
+      }
+    }
+
+    const top = effectiveKcetMatches.slice(0, 5).map((x) => x.item);
     const lines = top.map((m) => {
       const meta = [m.subject, m.category, m.year ? String(m.year) : null].filter(Boolean).join(" · ");
       return `- **${m.title}** (${meta}) — Free`;
     });
 
     let actionCard: ChatActionCard;
-    if (matchedKcetCategory) {
+    if (matchedKcetCategory && !matchedKcetSubject) {
       actionCard = {
         type: "category",
         title: `KCET ${matchedKcetCategory.name}`,
@@ -364,7 +391,9 @@ function tryRouteCatalogSearch(
       actionCard = {
         type: "category",
         title: `KCET ${matchedKcetSubject.name}`,
-        subtitle: "Notes, PYQs, formulas & mock papers",
+        subtitle: matchedKcetCategory
+          ? `${effectiveKcetMatches.length} ${matchedKcetCategory.name} PDFs`
+          : "Notes, PYQs, formulas & mock papers",
         badge: "KCET",
         targetUrl: `/kcet/subject/${matchedKcetSubject.slug}`,
         buttonText: `Open ${matchedKcetSubject.name}`,
@@ -373,7 +402,7 @@ function tryRouteCatalogSearch(
       actionCard = {
         type: "list",
         title: "KCET Competitive Arena",
-        subtitle: `${kcetMatches.length} matching KCET PDFs`,
+        subtitle: `${effectiveKcetMatches.length} matching KCET PDFs`,
         badge: "KCET",
         targetUrl: "/kcet",
         buttonText: "Open KCET Arena",
@@ -381,7 +410,7 @@ function tryRouteCatalogSearch(
     }
 
     return {
-      reply: `Found **${kcetMatches.length}** matching KCET resource${kcetMatches.length === 1 ? "" : "s"}:\n\n${lines.join("\n")}`,
+      reply: `Found **${effectiveKcetMatches.length}** matching KCET resource${effectiveKcetMatches.length === 1 ? "" : "s"}:\n\n${lines.join("\n")}`,
       actionCard,
       quickReplies: [
         { label: "KCET PYQs", value: "Show KCET PYQs" },
@@ -398,13 +427,28 @@ function tryRouteCatalogSearch(
     };
   }
 
-  // 2nd PUC matches — scope to matched subject when available so unrelated subjects don't dilute results
+  // 2nd PUC matches — scope to matched subject (and explicit resource type if specified)
+  const PUC_TYPE_MATCHERS: Array<{ test: RegExp; matchType: (rt: string) => boolean }> = [
+    { test: /\bmqp\b|\bmodel\b/i, matchType: (rt) => rt.toLowerCase().includes("mqp") || rt.toLowerCase().includes("model") },
+    { test: /\bpyq\b|\bpyqs\b|\bprevious\b/i, matchType: (rt) => rt.toLowerCase().includes("pyq") || rt.toLowerCase().includes("previous") },
+    { test: /\bmcq\b|\bmcqs\b/i, matchType: (rt) => rt.toLowerCase().includes("mcq") || rt.toLowerCase().includes("multiple") },
+    { test: /\bquestion\s*bank\b|\bqb\b/i, matchType: (rt) => rt.toLowerCase().includes("question bank") },
+    { test: /\bpractical\b|\blab\b/i, matchType: (rt) => rt.toLowerCase().includes("practical") },
+    { test: /\bpassing\s*package\b/i, matchType: (rt) => rt.toLowerCase().includes("passing") },
+    { test: /\bnotes?\b/i, matchType: (rt) => rt.toLowerCase().includes("notes") },
+  ];
+  const explicitTypeMatcher = PUC_TYPE_MATCHERS.find((m) => m.test.test(lower));
+
   const subjectScoped = matchedPucSection
     ? pucMatches.filter(
         (x) => (x.item.subject || "").toLowerCase() === matchedPucSection.name.toLowerCase()
       )
     : [];
-  const effectivePucMatches = subjectScoped.length > 0 ? subjectScoped : pucMatches;
+  const basePucMatches = subjectScoped.length > 0 ? subjectScoped : pucMatches;
+  const typeScoped = explicitTypeMatcher
+    ? basePucMatches.filter((x) => explicitTypeMatcher.matchType(x.item.resourceType))
+    : [];
+  const effectivePucMatches = typeScoped.length > 0 ? typeScoped : basePucMatches;
 
   const top = effectivePucMatches.slice(0, 5).map((x) => x.item);
   const lines = top.map((c) => {
@@ -480,16 +524,21 @@ function tryRouteGuidesAndFaqs(
 
     if (fullTitleMatch || hits >= 2 || (hits >= 1 && hasGuideIntent)) {
       const noticeLine = c.notice ? `\n\n> **Latest Notice:** ${c.notice}` : "";
+      const stageLines = (c.content || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => /^#{1,3}\s+/.test(l))
+        .map((l) => l.replace(/^#{1,3}\s+/, "").trim())
+        .filter((l) => l.length > 3 && !/^part\s+\d+:/i.test(l) ? true : true)
+        .slice(0, 6);
+
+      const summaryBody =
+        stageLines.length > 0
+          ? stageLines.map((s) => `- **${s}**`).join("\n")
+          : c.subtitle || "Open the published guide below for the latest official steps, rules, and fees.";
+
       return {
-        reply:
-          `**${c.title}** (${c.academicYear}):\n` +
-          `1. **Download Verification Slip** (contains QR code & verified category details).\n` +
-          `2. **Pay ₹750 Fee & Login** (QR scan + live Face Recognition + 6-digit OTP).\n` +
-          `3. **Option Entry** (rank college + course choices; Round 1 wishlist is permanent for Rounds 2 & 3).\n` +
-          `4. **Mock Allotment** (practice simulation + 2-day edit window).\n` +
-          `5. **Real Rounds (1, 2 & 3)** & **Choice 1–4** decision.\n` +
-          `6. **Fee Payment & College Reporting** with originals & OTP.` +
-          noticeLine,
+        reply: `**${c.title}** (${c.academicYear}):\n\n${summaryBody}${noticeLine}\n\nOpen the full guide below for complete, up-to-date details.`,
         actionCard: {
           type: "guide",
           title: c.title,
@@ -512,21 +561,27 @@ function tryRouteGuidesAndFaqs(
   const kseabKeywords = ["circular", "circulars", "update", "updates", "kseab", "timetable", "notice"];
   const kseabHits = kseabKeywords.filter((kw) => lower.includes(kw)).length;
   if (kseabHits >= 2 || (kseabHits >= 1 && hasGuideIntent)) {
-    const recent = catalog.kseabUpdates?.recentUpdates || [];
-    const latest = catalog.kseabUpdates?.latestKnownUpdate;
+    const kseab = catalog.kseabUpdates;
+    const recent = kseab?.recentUpdates || [];
+    const latest = kseab?.latestKnownUpdate;
+    const isStale = Boolean(kseab?.fetchError);
+    const stalePrefix = isStale
+      ? `Could not verify live updates from KSEAB right now${kseab?.checkedAt ? ` (showing last known check from ${kseab.checkedAt})` : ""}. `
+      : "";
+
     if (recent.length > 0) {
       const list = recent
         .slice(0, 4)
         .map((u) => `- **${u.title}** (${u.dateLabel})`)
         .join("\n");
       return {
-        reply: `**Recent KSEAB 2nd PUC Official Updates:**\n\n${list}`,
+        reply: `${stalePrefix}**Recent KSEAB 2nd PUC Official Updates:**\n\n${list}`,
         actionCard: {
           type: "link",
           title: "KSEAB Official Student Corner",
           subtitle: "View official circulars on KSEAB",
-          badge: "Official",
-          targetUrl: catalog.kseabUpdates?.sourceUrl || "https://dpue-exam.karnataka.gov.in/kseabdpueqpue/StudentCorner2026",
+          badge: isStale ? "Last Known" : "Official",
+          targetUrl: kseab?.sourceUrl || "https://dpue-exam.karnataka.gov.in/kseabdpueqpue/StudentCorner2026",
           external: true,
           buttonText: "Open KSEAB Portal",
         },
@@ -540,11 +595,13 @@ function tryRouteGuidesAndFaqs(
     }
     if (latest) {
       return {
-        reply: `No new KSEAB circulars were published in the last 30 days. The latest known notice is **${latest.title}** (${latest.dateLabel}).`,
+        reply: isStale
+          ? `${stalePrefix}The last known notice is **${latest.title}** (${latest.dateLabel}). Check the official KSEAB portal for any newer circulars.`
+          : `No new KSEAB circulars were published in the last 30 days. The latest known notice is **${latest.title}** (${latest.dateLabel}).`,
         actionCard: {
           type: "link",
           title: latest.title,
-          subtitle: `Published ${latest.dateLabel}`,
+          subtitle: `${isStale ? "Last known" : "Published"} ${latest.dateLabel}`,
           targetUrl: "/",
           buttonText: "View on 2PUC Home",
         },
@@ -616,9 +673,7 @@ function buildLiveSiteContext(catalog: LiveCatalogSnapshot): string {
 
 const GEMINI_CANDIDATE_MODELS = [
   "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-lite",
-  "gemini-1.5-flash",
+  "gemini-2.5-flash-lite",
 ];
 let cachedWorkingModel: string | null = null;
 

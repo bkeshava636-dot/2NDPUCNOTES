@@ -145,7 +145,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
 }
 
 function renderTextSegment(segment: string, segIdx: number): React.ReactNode {
-  const lines = segment.split(/\r?\n/);
+  const lines = segment.split(/\r\n|\r|\n/);
   const nodes: React.ReactNode[] = [];
   let i = 0;
 
@@ -177,8 +177,10 @@ function renderTextSegment(segment: string, segIdx: number): React.ReactNode {
       continue;
     }
 
-    // Numbered list
-    if (/^\d+\.\s+/.test(trimmed)) {
+    // Numbered list (preserve start number if > 1)
+    const olStartMatch = trimmed.match(/^(\d+)\.\s+/);
+    if (olStartMatch) {
+      const startNum = parseInt(olStartMatch[1], 10);
       const items: string[] = [];
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
         items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
@@ -187,6 +189,7 @@ function renderTextSegment(segment: string, segIdx: number): React.ReactNode {
       nodes.push(
         <ol
           key={`ol-${segIdx}-${i}`}
+          start={startNum !== 1 ? startNum : undefined}
           className="my-1.5 pl-4 list-decimal space-y-1"
         >
           {items.map((item, idx) => (
@@ -214,8 +217,9 @@ function renderTextSegment(segment: string, segIdx: number): React.ReactNode {
       continue;
     }
 
-    // Regular paragraph (group consecutive non-empty, non-list lines)
-    const paraLines: string[] = [];
+    // Regular paragraph (consume at least 1 line unconditionally to guarantee forward progress)
+    const paraLines: string[] = [trimmed];
+    i += 1;
     while (
       i < lines.length &&
       lines[i].trim() !== "" &&

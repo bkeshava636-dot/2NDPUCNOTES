@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { SafeMarkdown } from "./safe-markdown";
+import { useAppMode } from "@/lib/app-mode-context";
 
 const rawApiUrl = (import.meta.env.VITE_API_URL as string | undefined) || "";
 const API_URL = rawApiUrl ? rawApiUrl.replace(/\/+$/, "") : "";
@@ -121,6 +122,7 @@ function ActionCard({
 
 export function AiAssistantWidget() {
   const [location] = useLocation();
+  const { mode, setModeInstant } = useAppMode();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     INITIAL_ASSISTANT_MESSAGE,
@@ -130,6 +132,10 @@ export function AiAssistantWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const requestIdRef = useRef(0);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -139,25 +145,64 @@ export function AiAssistantWidget() {
 
   useEffect(() => {
     if (isOpen) {
+      wasOpenRef.current = true;
       const timer = setTimeout(() => inputRef.current?.focus(), 120);
+      return () => clearTimeout(timer);
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const timer = setTimeout(() => launcherRef.current?.focus(), 40);
       return () => clearTimeout(timer);
     }
     return undefined;
   }, [isOpen]);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   if (isExcludedRoute(location)) {
     return null;
   }
 
   const handleReset = () => {
+    requestIdRef.current += 1;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setIsLoading(false);
     setMessages([INITIAL_ASSISTANT_MESSAGE]);
     setContextState({});
     setInput("");
   };
 
+  const handleActionNavigate = (card: ActionCardData) => {
+    const isPucTarget =
+      card.badge === "2nd PUC" ||
+      card.targetUrl === "/" ||
+      card.targetUrl.startsWith("/subject/") ||
+      card.targetUrl.startsWith("/card/");
+    if (isPucTarget && mode !== "puc") {
+      setModeInstant("puc");
+    } else if (
+      (card.badge === "KCET" || card.targetUrl.startsWith("/kcet")) &&
+      mode !== "kcet"
+    ) {
+      setModeInstant("kcet");
+    }
+    setIsOpen(false);
+  };
+
   const sendMessage = async (rawText: string) => {
     const trimmed = rawText.trim();
     if (!trimmed || isLoading) return;
+
+    const myReqId = ++requestIdRef.current;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const timeoutId = setTimeout(() => controller.abort(), 15_000);
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -181,6 +226,7 @@ export function AiAssistantWidget() {
       const res = await fetch(`${API_URL}/api/ai/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           message: trimmed,
           history: historyForRequest,
@@ -206,6 +252,8 @@ export function AiAssistantWidget() {
         updatedContextState?: Record<string, unknown>;
       };
 
+      if (requestIdRef.current !== myReqId) return;
+
       if (data.updatedContextState) {
         setContextState(data.updatedContextState);
       }
@@ -219,8 +267,11 @@ export function AiAssistantWidget() {
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err) {
-      const errorText =
-        err instanceof Error
+      if (requestIdRef.current !== myReqId) return;
+      const isAbort = err instanceof DOMException && err.name === "AbortError";
+      const errorText = isAbort
+        ? "Request timed out. Please try again."
+        : err instanceof Error
           ? err.message
           : "Something went wrong. Please try again.";
       setMessages((prev) => [
@@ -234,7 +285,19 @@ export function AiAssistantWidget() {
         },
       ]);
     } finally {
-      setIsLoading(false);
+      clearTimeout(timeoutId);
+      if (requestIdRef.current === myReqId) {
+        setIsLoading(false);
+        setTimeout(() => {
+          if (
+            isOpen &&
+            (document.activeElement === document.body ||
+              document.activeElement === null)
+          ) {
+            inputRef.current?.focus();
+          }
+        }, 20);
+      }
     }
   };
 
@@ -248,6 +311,7 @@ export function AiAssistantWidget() {
       {!isOpen && (
         <div className="fixed bottom-[calc(7.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:right-4 md:bottom-20 md:right-6 z-30">
           <button
+            ref={launcherRef}
             type="button"
             onClick={() => setIsOpen(true)}
             aria-label="Open Study Assistant"
@@ -336,7 +400,7 @@ export function AiAssistantWidget() {
                     {msg.actionCard && (
                       <ActionCard
                         card={msg.actionCard}
-                        onNavigate={() => setIsOpen(false)}
+                        onNavigate={() => handleActionNavigate(msg.actionCard!)}
                       />
                     )}
                   </div>
