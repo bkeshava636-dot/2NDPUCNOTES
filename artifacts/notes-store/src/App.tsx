@@ -205,6 +205,7 @@ import { ThemeProvider } from "@/lib/theme-context";
 import { AppModeProvider, useAppMode } from "@/lib/app-mode-context";
 import { ModeTransitionOverlay } from "@/components/mode-transition-overlay";
 import { AdSenseController } from "@/components/adsense-controller";
+import { AiAssistantWidget } from "@/components/ai/ai-assistant-widget";
 
 function App() {
   return (
@@ -218,6 +219,7 @@ function App() {
                   <AppModeProvider>
                     <AdSenseController />
                     <Router />
+                    <AiAssistantWidget />
                     <ModeTransitionOverlay />
                   </AppModeProvider>
                 </WouterRouter>
