@@ -95,6 +95,7 @@ const SLUG_TO_NAME: Record<string, string> = {
   "computer-science": "Computer Science",
   biology: "Biology",
   mathematics: "Mathematics",
+  maths: "Mathematics",
   kannada: "Kannada",
   english: "English",
   hindi: "Hindi",
@@ -124,10 +125,13 @@ export default function SubjectPage() {
     );
   }, [sections, slug]);
 
-  const subjectName =
+  const rawSubjectName =
     section?.name ||
     SLUG_TO_NAME[slug] ||
     (slug ? slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "");
+
+  const subjectName =
+    rawSubjectName.toLowerCase() === "maths" ? "Mathematics" : rawSubjectName;
 
   const isCoreSubject = CORE_SUBJECT_NAMES.some(
     (c) => c.toLowerCase() === subjectName.toLowerCase()

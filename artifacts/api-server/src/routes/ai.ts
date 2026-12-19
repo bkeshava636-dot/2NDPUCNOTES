@@ -326,9 +326,14 @@ function tryRouteCatalogSearch(
   const matchedKcetCategory = catalog.kcetCategories.find((c) =>
     tokens.some((t) => expandToken(t).some((v) => c.name.toLowerCase().includes(v) || c.slug.toLowerCase() === v))
   );
-  const matchedPucSection = catalog.pucSections.find((s) =>
+  const matchedPucSectionCandidates = catalog.pucSections.filter((s) =>
     tokens.some((t) => expandToken(t).some((v) => s.name.toLowerCase() === v || s.slug.toLowerCase() === v))
   );
+  const topCardSubjectLower = pucMatches[0]?.item.subject?.toLowerCase();
+  const matchedPucSection =
+    matchedPucSectionCandidates.find((s) => s.name.toLowerCase() === topCardSubjectLower) ||
+    matchedPucSectionCandidates.find((s) => s.slug.toLowerCase() === "mathematics") ||
+    matchedPucSectionCandidates[0];
 
   // Decide which arena won
   const topKcetScore = kcetMatches[0]?.score ?? 0;
@@ -393,8 +398,15 @@ function tryRouteCatalogSearch(
     };
   }
 
-  // 2nd PUC matches
-  const top = pucMatches.slice(0, 5).map((x) => x.item);
+  // 2nd PUC matches — scope to matched subject when available so unrelated subjects don't dilute results
+  const subjectScoped = matchedPucSection
+    ? pucMatches.filter(
+        (x) => (x.item.subject || "").toLowerCase() === matchedPucSection.name.toLowerCase()
+      )
+    : [];
+  const effectivePucMatches = subjectScoped.length > 0 ? subjectScoped : pucMatches;
+
+  const top = effectivePucMatches.slice(0, 5).map((x) => x.item);
   const lines = top.map((c) => {
     const price = formatPriceRupees(c.isFree, c.pricePaise, c.discountPricePaise);
     const meta = [c.subject, c.resourceType, c.subtype].filter(Boolean).join(" · ");
@@ -403,7 +415,7 @@ function tryRouteCatalogSearch(
 
   const firstCard = top[0];
   const actionCard: ChatActionCard =
-    top.length === 1 || pucMatches[0].score >= 12
+    top.length === 1 || effectivePucMatches[0].score >= 12
       ? {
           type: "item",
           title: firstCard.title,
@@ -416,7 +428,7 @@ function tryRouteCatalogSearch(
       ? {
           type: "category",
           title: `2nd PUC ${matchedPucSection.name}`,
-          subtitle: `${pucMatches.length} matching resources`,
+          subtitle: `${effectivePucMatches.length} matching resources`,
           badge: "2nd PUC",
           targetUrl: `/subject/${matchedPucSection.slug}`,
           buttonText: `Open ${matchedPucSection.name}`,
@@ -431,7 +443,7 @@ function tryRouteCatalogSearch(
         };
 
   return {
-    reply: `Found **${pucMatches.length}** matching 2nd PUC resource${pucMatches.length === 1 ? "" : "s"}:\n\n${lines.join("\n")}`,
+    reply: `Found **${effectivePucMatches.length}** matching 2nd PUC resource${effectivePucMatches.length === 1 ? "" : "s"}:\n\n${lines.join("\n")}`,
     actionCard,
     quickReplies: [
       { label: "Browse All Subjects", value: "Show 2nd PUC subjects" },
