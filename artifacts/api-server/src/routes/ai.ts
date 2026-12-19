@@ -102,7 +102,7 @@ const SYNONYM_MAP: Record<string, string[]> = {
   phy: ["physics"],
   chem: ["chemistry"],
   bio: ["biology"],
-  cs: ["computer", "science"],
+  cs: ["computer science", "computer-science", "computer", "science"],
 };
 
 function tokenize(query: string): string[] {
@@ -224,6 +224,15 @@ function tryRouteCatalogSearch(
 ): ChatResponsePayload | null {
   const lower = query.toLowerCase();
   const tokens = tokenize(query);
+
+  // If the user explicitly asks a counselling, KSEAB updates, or purchase-recovery question, let Route B handle it
+  if (
+    /\b(counselling|counseling|verification\s*slip|option\s*entry|mock\s*allotment|ugneet|kseab\s*(?:circulars?|updates?|notices?)|my\s*purchases|recover\s*(?:purchase|order)|razorpay)\b/i.test(
+      lower
+    )
+  ) {
+    return null;
+  }
 
   // If the user explicitly asks a procedure/how-to question without naming a specific item/subject, let Route B handle it
   const hasGuideWord = tokens.some((t) => GUIDE_INTENT_WORDS.has(t));
