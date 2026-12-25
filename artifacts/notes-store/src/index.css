@@ -388,3 +388,17 @@ a,
     overscroll-behavior-y: contain;
   }
 }
+
+/* Smooth fade-in handoff from boot shell to hydrated React app */
+@keyframes boot-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#root > div:first-child {
+  animation: boot-fade-in 180ms ease-out;
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "2puc-pwa-v2";
+const CACHE_NAME = "2puc-pwa-v3";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
