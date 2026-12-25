@@ -4,6 +4,7 @@ import crypto from "crypto";
 import { v4 as uuidv4 } from "uuid";
 import { db } from "@workspace/db";
 import { sectionsTable, cardsTable, ordersTable, customersTable, downloadsTable, pageViewsTable, feedbackTable } from "@workspace/db";
+import { recordPwaInstall, getPwaAnalytics } from "../lib/pwa-analytics";
 import { eq, sql, asc, desc, and, gt, or } from "drizzle-orm";
 import { supabase, BUCKET_NOTES, BUCKET_IMAGES } from "../supabase.js";
 import { ensureDefaultSections, DEFAULT_CORE_SECTIONS } from "../lib/ensure-sections.js";
@@ -871,6 +872,38 @@ router.patch("/admin/feedback/:id", requireAdmin, async (req, res) => {
   } catch (err: any) {
     req.log?.error?.(err, "Failed to update feedback status");
     res.status(500).json({ error: "Failed to update feedback" });
+  }
+});
+
+// ── PWA Install Analytics ──────────────────────────────────────────────────
+
+router.post("/analytics/pwa-install", async (req, res) => {
+  try {
+    const { visitorId, source, platform } = req.body || {};
+    const userAgent = typeof req.headers["user-agent"] === "string"
+      ? req.headers["user-agent"]
+      : undefined;
+    const result = await recordPwaInstall({
+      visitorId: typeof visitorId === "string" ? visitorId : undefined,
+      source: typeof source === "string" ? source : undefined,
+      platform: typeof platform === "string" ? platform : undefined,
+      userAgent,
+    });
+    res.json({ ok: true, ...result });
+  } catch (err: any) {
+    req.log?.error?.(err, "Failed to record PWA install");
+    res.status(500).json({ error: "Failed to record PWA install" });
+  }
+});
+
+router.get("/admin/pwa-analytics", requireAdmin, async (req, res) => {
+  try {
+    const range = typeof req.query.range === "string" ? req.query.range : "30d";
+    const data = await getPwaAnalytics(range);
+    res.json(data);
+  } catch (err: any) {
+    req.log?.error?.(err, "Failed to fetch PWA analytics");
+    res.status(500).json({ error: "Failed to fetch PWA analytics" });
   }
 });
 

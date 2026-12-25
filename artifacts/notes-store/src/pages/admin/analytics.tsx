@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
+import { PwaAnalyticsCard } from "@/components/admin/pwa-analytics-card";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -670,6 +671,9 @@ export default function AdminAnalytics() {
           </CardContent>
         </Card>
       </div>
+
+      {/* PWA App Install Analytics */}
+      <PwaAnalyticsCard range={range} />
     </div>
   );
 }

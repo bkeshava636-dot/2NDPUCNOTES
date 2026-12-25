@@ -26,7 +26,7 @@ export function PwaInstallButton({
     <Button
       type="button"
       size="sm"
-      onClick={() => void promptInstall()}
+      onClick={() => void promptInstall("topbar")}
       aria-label="Install 2PUC App"
       data-testid="pwa-install-topbar-btn"
       className={`min-h-[44px] h-11 px-2.5 sm:px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs transition-colors ${styleClasses} ${className}`}

@@ -183,7 +183,7 @@ export function PwaInstallPrompt() {
             <Button
               type="button"
               size="sm"
-              onClick={() => void promptInstall()}
+              onClick={() => void promptInstall("popup")}
               className="flex-1 min-h-[40px] bg-[#2F5BEA] hover:bg-[#244BC4] text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-1.5"
             >
               <Download className="h-3.5 w-3.5" />

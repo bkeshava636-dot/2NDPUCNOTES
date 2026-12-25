@@ -3,8 +3,12 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
+import { buildApiUrl } from "@/lib/api";
+
+type InstallSource = "popup" | "topbar" | "browser";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -17,13 +21,15 @@ interface PwaInstallContextValue {
   canPromptNatively: boolean;
   showFirstVisitPopup: boolean;
   showManualGuide: boolean;
-  promptInstall: () => Promise<void>;
+  promptInstall: (source?: InstallSource) => Promise<void>;
   dismissFirstVisitPopup: () => void;
   closeManualGuide: () => void;
 }
 
 const DISMISSED_KEY = "2puc_pwa_prompt_dismissed";
 const INSTALLED_KEY = "2puc_pwa_installed";
+const TRACKED_KEY = "2puc_pwa_install_tracked";
+const VISITOR_KEY = "2puc_visitor_id";
 
 const PwaInstallContext = createContext<PwaInstallContextValue | null>(null);
 
@@ -71,6 +77,43 @@ function detectIos(): boolean {
   );
 }
 
+function getOrCreateVisitorId(): string {
+  const existing = safeGetItem(VISITOR_KEY);
+  if (existing) return existing;
+  const generated = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  safeSetItem(VISITOR_KEY, generated);
+  return generated;
+}
+
+function detectPlatformName(): string {
+  if (typeof window === "undefined") return "other";
+  const ua = window.navigator.userAgent.toLowerCase();
+  if (ua.includes("android")) return "android";
+  if (detectIos()) return "ios";
+  if (ua.includes("windows") || ua.includes("macintosh") || ua.includes("linux")) {
+    return "desktop";
+  }
+  return "other";
+}
+
+function trackPwaInstall(source: InstallSource): void {
+  if (typeof window === "undefined") return;
+  if (safeGetItem(TRACKED_KEY) === "1") return;
+  safeSetItem(TRACKED_KEY, "1");
+
+  const visitorId = getOrCreateVisitorId();
+  const platform = detectPlatformName();
+  fetch(buildApiUrl("/api/analytics/pwa-install"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ visitorId, source, platform }),
+    keepalive: true,
+  }).catch(() => {
+    // Allow retry next session if offline during install
+    safeRemoveItem(TRACKED_KEY);
+  });
+}
+
 export function PwaInstallProvider({
   children,
 }: {
@@ -85,6 +128,7 @@ export function PwaInstallProvider({
   const [isIos] = useState<boolean>(() => detectIos());
   const [showFirstVisitPopup, setShowFirstVisitPopup] = useState(false);
   const [showManualGuide, setShowManualGuide] = useState(false);
+  const lastSourceRef = useRef<InstallSource>("browser");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -113,11 +157,14 @@ export function PwaInstallProvider({
       setShowFirstVisitPopup(false);
       setShowManualGuide(false);
       safeSetItem(INSTALLED_KEY, "1");
+      trackPwaInstall(lastSourceRef.current);
     };
 
     if (detectStandalone()) {
       setIsInstalled(true);
       safeSetItem(INSTALLED_KEY, "1");
+      // Also captures iOS Safari users who added to home screen via Share menu
+      trackPwaInstall("browser");
     }
 
     mediaQuery.addEventListener("change", handleDisplayModeChange);
@@ -155,7 +202,8 @@ export function PwaInstallProvider({
     setShowManualGuide(false);
   }, []);
 
-  const promptInstall = useCallback(async () => {
+  const promptInstall = useCallback(async (source: InstallSource = "topbar") => {
+    lastSourceRef.current = source;
     if (deferredPrompt) {
       await deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
@@ -163,6 +211,7 @@ export function PwaInstallProvider({
         setIsInstalled(true);
         safeSetItem(INSTALLED_KEY, "1");
         setShowFirstVisitPopup(false);
+        trackPwaInstall(source);
       } else {
         dismissFirstVisitPopup();
       }
