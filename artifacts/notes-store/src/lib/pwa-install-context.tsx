@@ -27,6 +27,30 @@ const INSTALLED_KEY = "2puc_pwa_installed";
 
 const PwaInstallContext = createContext<PwaInstallContextValue | null>(null);
 
+function safeGetItem(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetItem(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota or SecurityError in restricted browsers
+  }
+}
+
+function safeRemoveItem(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 function detectStandalone(): boolean {
   if (typeof window === "undefined") return false;
   return (
@@ -38,8 +62,11 @@ function detectStandalone(): boolean {
 function detectIos(): boolean {
   if (typeof window === "undefined") return false;
   const ua = window.navigator.userAgent;
+  const isTouchMac =
+    window.navigator.platform === "MacIntel" &&
+    window.navigator.maxTouchPoints > 1;
   return (
-    /iPad|iPhone|iPod/.test(ua) &&
+    (/iPad|iPhone|iPod/.test(ua) || isTouchMac) &&
     !(window as unknown as { MSStream?: unknown }).MSStream
   );
 }
@@ -53,7 +80,7 @@ export function PwaInstallProvider({
     useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
-    return detectStandalone() || localStorage.getItem(INSTALLED_KEY) === "1";
+    return detectStandalone() || safeGetItem(INSTALLED_KEY) === "1";
   });
   const [isIos] = useState<boolean>(() => detectIos());
   const [showFirstVisitPopup, setShowFirstVisitPopup] = useState(false);
@@ -68,7 +95,7 @@ export function PwaInstallProvider({
         setIsInstalled(true);
         setShowFirstVisitPopup(false);
         setShowManualGuide(false);
-        localStorage.setItem(INSTALLED_KEY, "1");
+        safeSetItem(INSTALLED_KEY, "1");
       }
     };
 
@@ -76,7 +103,7 @@ export function PwaInstallProvider({
       e.preventDefault();
       // If the browser fires beforeinstallprompt, the app is not currently installed
       setIsInstalled(false);
-      localStorage.removeItem(INSTALLED_KEY);
+      safeRemoveItem(INSTALLED_KEY);
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
@@ -85,12 +112,12 @@ export function PwaInstallProvider({
       setDeferredPrompt(null);
       setShowFirstVisitPopup(false);
       setShowManualGuide(false);
-      localStorage.setItem(INSTALLED_KEY, "1");
+      safeSetItem(INSTALLED_KEY, "1");
     };
 
     if (detectStandalone()) {
       setIsInstalled(true);
-      localStorage.setItem(INSTALLED_KEY, "1");
+      safeSetItem(INSTALLED_KEY, "1");
     }
 
     mediaQuery.addEventListener("change", handleDisplayModeChange);
@@ -110,7 +137,7 @@ export function PwaInstallProvider({
   // Show first-time visit popup after a brief delay (only if not installed & not dismissed)
   useEffect(() => {
     if (typeof window === "undefined" || isInstalled) return;
-    if (localStorage.getItem(DISMISSED_KEY) === "1") return;
+    if (safeGetItem(DISMISSED_KEY) === "1") return;
 
     const timer = window.setTimeout(() => {
       setShowFirstVisitPopup(true);
@@ -121,7 +148,7 @@ export function PwaInstallProvider({
 
   const dismissFirstVisitPopup = useCallback(() => {
     setShowFirstVisitPopup(false);
-    localStorage.setItem(DISMISSED_KEY, "1");
+    safeSetItem(DISMISSED_KEY, "1");
   }, []);
 
   const closeManualGuide = useCallback(() => {
@@ -134,7 +161,7 @@ export function PwaInstallProvider({
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === "accepted") {
         setIsInstalled(true);
-        localStorage.setItem(INSTALLED_KEY, "1");
+        safeSetItem(INSTALLED_KEY, "1");
         setShowFirstVisitPopup(false);
       } else {
         dismissFirstVisitPopup();

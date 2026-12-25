@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { Download, Share, PlusSquare, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,45 @@ export function PwaInstallPrompt() {
     dismissFirstVisitPopup,
     closeManualGuide,
   } = usePwaInstall();
+  const manualDialogRef = useRef<HTMLDivElement | null>(null);
+  const manualCloseRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!showManualGuide) return undefined;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    manualCloseRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeManualGuide();
+        return;
+      }
+      if (e.key === "Tab" && manualDialogRef.current) {
+        const focusable = manualDialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [showManualGuide, closeManualGuide]);
 
   if (isInstalled || isExcludedRoute(location)) {
     return null;
@@ -31,11 +71,13 @@ export function PwaInstallPrompt() {
     return (
       <div
         role="dialog"
+        aria-modal="true"
         aria-label="Install 2PUC App Instructions"
         className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/45 p-4"
         onClick={closeManualGuide}
       >
         <div
+          ref={manualDialogRef}
           className="w-full max-w-sm rounded-2xl border border-border bg-white dark:bg-[#151D2E] p-5 shadow-2xl space-y-4"
           onClick={(e) => e.stopPropagation()}
         >
@@ -56,10 +98,11 @@ export function PwaInstallPrompt() {
               </div>
             </div>
             <button
+              ref={manualCloseRef}
               type="button"
               onClick={closeManualGuide}
               aria-label="Close install instructions"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#64748B] hover:bg-muted"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#64748B] hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]"
             >
               <X className="h-4 w-4" />
             </button>

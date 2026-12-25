@@ -40,7 +40,7 @@ router.post("/admin/puc-updates/sync", async (req, res) => {
       res.status(400).json({ error: "Missing valid StudentCorner2026 HTML payload" });
       return;
     }
-    const saved = await saveKseabSnapshotFromHtml(html);
+    const saved = await saveKseabSnapshotFromHtml(html, true);
     res.json({
       ok: true,
       recentCount: saved.recentUpdates.length,

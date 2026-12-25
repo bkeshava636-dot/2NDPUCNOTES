@@ -79,18 +79,26 @@ async function loadPersistedKseabSnapshot(): Promise<KseabUpdatesResponse | null
   }
 }
 
-async function persistKseabSnapshot(payload: KseabUpdatesResponse): Promise<void> {
+async function persistKseabSnapshot(
+  payload: KseabUpdatesResponse,
+  strict = false
+): Promise<void> {
   try {
     await ensureKseabCacheTable();
     const jsonStr = JSON.stringify(payload);
+    const checkedAtIso = payload.checkedAt || new Date().toISOString();
     await db.execute(sql`
       INSERT INTO kseab_updates_cache (key, payload_json, updated_at)
-      VALUES (${KSEAB_CACHE_ROW_KEY}, ${jsonStr}::jsonb, NOW())
+      VALUES (${KSEAB_CACHE_ROW_KEY}, ${jsonStr}::jsonb, ${checkedAtIso}::timestamptz)
       ON CONFLICT (key)
-      DO UPDATE SET payload_json = EXCLUDED.payload_json, updated_at = NOW()
+      DO UPDATE SET payload_json = EXCLUDED.payload_json, updated_at = EXCLUDED.updated_at
+      WHERE kseab_updates_cache.updated_at <= EXCLUDED.updated_at
     `);
   } catch (err) {
     logger.warn({ err: err instanceof Error ? err.message : String(err) }, "Failed to persist KSEAB updates cache");
+    if (strict) {
+      throw err;
+    }
   }
 }
 
@@ -104,7 +112,7 @@ function recomputeWindowFlags(payload: KseabUpdatesResponse, now: Date = new Dat
   const seen = new Set<string>();
   const deduped: KseabUpdateItem[] = [];
   for (const item of all) {
-    const key = `${item.title}|${item.publishedAt || item.dateLabel}`;
+    const key = item.id || `${item.title}|${item.publishedAt || item.dateLabel}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const pubMs = item.publishedAt ? new Date(item.publishedAt).getTime() : 0;
@@ -398,7 +406,10 @@ async function fetchKseabHtmlWithRetry(): Promise<string> {
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
 
-export async function saveKseabSnapshotFromHtml(html: string): Promise<KseabUpdatesResponse> {
+export async function saveKseabSnapshotFromHtml(
+  html: string,
+  strictPersist = false
+): Promise<KseabUpdatesResponse> {
   const nowMs = Date.now();
   const { recentUpdates, latestKnownUpdate } = parseKseabStudentCornerHtml(html, new Date(nowMs));
   const payload: KseabUpdatesResponse = {
@@ -409,9 +420,11 @@ export async function saveKseabSnapshotFromHtml(html: string): Promise<KseabUpda
     recentUpdates,
     latestKnownUpdate,
   };
-  cachedPayload = payload;
-  cachedAtMs = nowMs;
-  await persistKseabSnapshot(payload);
+  await persistKseabSnapshot(payload, strictPersist);
+  if (nowMs >= cachedAtMs) {
+    cachedPayload = payload;
+    cachedAtMs = nowMs;
+  }
   return payload;
 }
 
@@ -420,7 +433,8 @@ export async function getKseabUpdates(forceRefresh = false): Promise<KseabUpdate
 
   if (!cachedPayload) {
     const persisted = await loadPersistedKseabSnapshot();
-    if (persisted) {
+    // Re-check after await so a concurrent sync published during hydration is never overwritten
+    if (persisted && !cachedPayload) {
       cachedPayload = persisted;
       const persistedTs = persisted.checkedAt ? new Date(persisted.checkedAt).getTime() : 0;
       cachedAtMs = Number.isFinite(persistedTs) ? persistedTs : 0;
