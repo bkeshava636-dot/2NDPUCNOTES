@@ -2,8 +2,8 @@ name: Sync KSEAB 2nd PUC Updates
 
 on:
   schedule:
-    # Run every 3 hours (UTC)
-    - cron: "0 */3 * * *"
+    # Run every 6 hours (UTC)
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 jobs:
@@ -20,20 +20,22 @@ jobs:
             echo "KSEAB_SYNC_SECRET is not configured yet in GitHub repository secrets. Skipping push."
             exit 0
           fi
+
+          if ! curl -fsSL --connect-timeout 15 --max-time 30 \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            "https://dpue-exam.karnataka.gov.in/kseabdpueqpue/StudentCorner2026" \
+            -o /tmp/kseab.html; then
+            echo "::warning::KSEAB geo-blocked or timed out from this GitHub runner IP. Existing DB cache on 2ndpuc.in remains active."
+            exit 0
+          fi
+
           node -e '
+            const fs = require("fs");
             (async () => {
-              const url = "https://dpue-exam.karnataka.gov.in/kseabdpueqpue/StudentCorner2026";
-              const res = await fetch(url, {
-                headers: {
-                  "User-Agent": "2PUC-Official-Tracker/1.0 (+https://www.2ndpuc.in)",
-                  Accept: "text/html,application/xhtml+xml",
-                },
-                signal: AbortSignal.timeout(25000),
-              });
-              if (!res.ok) throw new Error(`KSEAB HTTP ${res.status}`);
-              const html = await res.text();
+              const html = fs.readFileSync("/tmp/kseab.html", "utf8");
               if (!html.includes("custom-student-table")) {
-                throw new Error("Unexpected HTML from KSEAB StudentCorner2026");
+                console.log("::warning::Unexpected HTML from KSEAB StudentCorner2026. Skipping push.");
+                return;
               }
               const syncRes = await fetch(`${process.env.API_BASE_URL}/api/admin/puc-updates/sync`, {
                 method: "POST",
