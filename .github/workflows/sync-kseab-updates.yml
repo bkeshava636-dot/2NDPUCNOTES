@@ -1,0 +1,54 @@
+name: Sync KSEAB 2nd PUC Updates
+
+on:
+  schedule:
+    # Run every 3 hours (UTC)
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-kseab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch StudentCorner2026 and push to API
+        env:
+          KSEAB_SYNC_SECRET: ${{ secrets.KSEAB_SYNC_SECRET }}
+          API_BASE_URL: https://twondpucnotes.onrender.com
+        run: |
+          if [ -z "$KSEAB_SYNC_SECRET" ]; then
+            echo "KSEAB_SYNC_SECRET is not configured yet in GitHub repository secrets. Skipping push."
+            exit 0
+          fi
+          node -e '
+            (async () => {
+              const url = "https://dpue-exam.karnataka.gov.in/kseabdpueqpue/StudentCorner2026";
+              const res = await fetch(url, {
+                headers: {
+                  "User-Agent": "2PUC-Official-Tracker/1.0 (+https://www.2ndpuc.in)",
+                  Accept: "text/html,application/xhtml+xml",
+                },
+                signal: AbortSignal.timeout(25000),
+              });
+              if (!res.ok) throw new Error(`KSEAB HTTP ${res.status}`);
+              const html = await res.text();
+              if (!html.includes("custom-student-table")) {
+                throw new Error("Unexpected HTML from KSEAB StudentCorner2026");
+              }
+              const syncRes = await fetch(`${process.env.API_BASE_URL}/api/admin/puc-updates/sync`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-sync-secret": process.env.KSEAB_SYNC_SECRET,
+                },
+                body: JSON.stringify({ html }),
+                signal: AbortSignal.timeout(25000),
+              });
+              const body = await syncRes.text();
+              if (!syncRes.ok) throw new Error(`Sync API HTTP ${syncRes.status}: ${body}`);
+              console.log("Synced KSEAB updates:", body);
+            })().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '

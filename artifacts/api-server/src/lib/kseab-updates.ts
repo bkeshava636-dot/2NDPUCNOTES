@@ -1,3 +1,7 @@
+import { db } from "@workspace/db";
+import { sql } from "drizzle-orm";
+import { logger } from "./logger.js";
+
 export interface KseabUpdateLink {
   label: string;
   url: string;
@@ -34,9 +38,91 @@ const WINDOW_DAYS = 30;
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const MANUAL_REFRESH_COOLDOWN_MS = 60 * 1000;
 
+const KSEAB_CACHE_ROW_KEY = "student_corner_2026";
 let cachedPayload: KseabUpdatesResponse | null = null;
 let cachedAtMs = 0;
 let lastManualRefreshMs = 0;
+let cacheTableEnsured = false;
+
+async function ensureKseabCacheTable(): Promise<void> {
+  if (cacheTableEnsured) return;
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS kseab_updates_cache (
+      key TEXT PRIMARY KEY,
+      payload_json JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  cacheTableEnsured = true;
+}
+
+async function loadPersistedKseabSnapshot(): Promise<KseabUpdatesResponse | null> {
+  try {
+    await ensureKseabCacheTable();
+    const result = await db.execute(sql`
+      SELECT payload_json, updated_at
+      FROM kseab_updates_cache
+      WHERE key = ${KSEAB_CACHE_ROW_KEY}
+      LIMIT 1
+    `);
+    const row = (result as unknown as { rows?: Array<{ payload_json: KseabUpdatesResponse; updated_at: string }> })?.rows?.[0];
+    if (!row?.payload_json) return null;
+    const payload =
+      typeof row.payload_json === "string"
+        ? (JSON.parse(row.payload_json) as KseabUpdatesResponse)
+        : row.payload_json;
+    if (!payload || typeof payload !== "object") return null;
+    return recomputeWindowFlags(payload);
+  } catch (err) {
+    logger.warn({ err: err instanceof Error ? err.message : String(err) }, "Failed to load persisted KSEAB updates cache");
+    return null;
+  }
+}
+
+async function persistKseabSnapshot(payload: KseabUpdatesResponse): Promise<void> {
+  try {
+    await ensureKseabCacheTable();
+    const jsonStr = JSON.stringify(payload);
+    await db.execute(sql`
+      INSERT INTO kseab_updates_cache (key, payload_json, updated_at)
+      VALUES (${KSEAB_CACHE_ROW_KEY}, ${jsonStr}::jsonb, NOW())
+      ON CONFLICT (key)
+      DO UPDATE SET payload_json = EXCLUDED.payload_json, updated_at = NOW()
+    `);
+  } catch (err) {
+    logger.warn({ err: err instanceof Error ? err.message : String(err) }, "Failed to persist KSEAB updates cache");
+  }
+}
+
+function recomputeWindowFlags(payload: KseabUpdatesResponse, now: Date = new Date()): KseabUpdatesResponse {
+  const cutoffMs = now.getTime() - WINDOW_DAYS * 24 * 60 * 60 * 1000;
+  const newBadgeCutoffMs = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+  const all = [
+    ...(payload.recentUpdates || []),
+    ...(payload.latestKnownUpdate ? [payload.latestKnownUpdate] : []),
+  ];
+  const seen = new Set<string>();
+  const deduped: KseabUpdateItem[] = [];
+  for (const item of all) {
+    const key = `${item.title}|${item.publishedAt || item.dateLabel}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const pubMs = item.publishedAt ? new Date(item.publishedAt).getTime() : 0;
+    const isWithinLast30Days = pubMs > 0 ? pubMs >= cutoffMs : item.isWithinLast30Days;
+    const isNew = pubMs > 0 ? pubMs >= newBadgeCutoffMs : false;
+    deduped.push({ ...item, isWithinLast30Days, isNew });
+  }
+  deduped.sort((a, b) => {
+    const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    return tb - ta;
+  });
+  return {
+    ...payload,
+    recentUpdates: deduped.filter((item) => item.isWithinLast30Days),
+    latestKnownUpdate: deduped[0] ?? null,
+  };
+}
 
 const MONTH_MAP: Record<string, number> = {
   jan: 0,
@@ -165,6 +251,9 @@ function parseKseabDate(blockText: string): { date: Date | null; label: string }
 function buildAboutSummary(title: string, links: KseabUpdateLink[]): string {
   const lower = title.toLowerCase();
   if (lower.includes("time table") || lower.includes("timetable")) {
+    if (lower.includes("preparatory")) {
+      return "Official KSEAB preparatory examination timetable and schedule PDFs for II PUC students.";
+    }
     return "Official KSEAB final examination date-sheet and schedule PDFs for II PUC students.";
   }
   if (lower.includes("blue print") || lower.includes("blueprint")) {
@@ -284,15 +373,66 @@ export function parseKseabStudentCornerHtml(
   return { recentUpdates, latestKnownUpdate };
 }
 
+async function fetchKseabHtmlWithRetry(): Promise<string> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await fetch(KSEAB_STUDENT_CORNER_URL, {
+        headers: {
+          "User-Agent": "2PUC-Official-Tracker/1.0 (+https://www.2ndpuc.in)",
+          Accept: "text/html,application/xhtml+xml",
+        },
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!response.ok) {
+        throw new Error(`KSEAB returned HTTP ${response.status}`);
+      }
+      return await response.text();
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+}
+
+export async function saveKseabSnapshotFromHtml(html: string): Promise<KseabUpdatesResponse> {
+  const nowMs = Date.now();
+  const { recentUpdates, latestKnownUpdate } = parseKseabStudentCornerHtml(html, new Date(nowMs));
+  const payload: KseabUpdatesResponse = {
+    sourceName: "KSEAB Official Student Corner",
+    sourceUrl: KSEAB_STUDENT_CORNER_URL,
+    checkedAt: new Date(nowMs).toISOString(),
+    windowDays: WINDOW_DAYS,
+    recentUpdates,
+    latestKnownUpdate,
+  };
+  cachedPayload = payload;
+  cachedAtMs = nowMs;
+  await persistKseabSnapshot(payload);
+  return payload;
+}
+
 export async function getKseabUpdates(forceRefresh = false): Promise<KseabUpdatesResponse> {
   const nowMs = Date.now();
+
+  if (!cachedPayload) {
+    const persisted = await loadPersistedKseabSnapshot();
+    if (persisted) {
+      cachedPayload = persisted;
+      const persistedTs = persisted.checkedAt ? new Date(persisted.checkedAt).getTime() : 0;
+      cachedAtMs = Number.isFinite(persistedTs) ? persistedTs : 0;
+    }
+  }
 
   if (
     cachedPayload &&
     !forceRefresh &&
     nowMs - cachedAtMs < CACHE_TTL_MS
   ) {
-    return cachedPayload;
+    return recomputeWindowFlags(cachedPayload);
   }
 
   if (
@@ -300,7 +440,7 @@ export async function getKseabUpdates(forceRefresh = false): Promise<KseabUpdate
     forceRefresh &&
     nowMs - lastManualRefreshMs < MANUAL_REFRESH_COOLDOWN_MS
   ) {
-    return cachedPayload;
+    return recomputeWindowFlags(cachedPayload);
   }
 
   if (forceRefresh) {
@@ -308,37 +448,12 @@ export async function getKseabUpdates(forceRefresh = false): Promise<KseabUpdate
   }
 
   try {
-    const response = await fetch(KSEAB_STUDENT_CORNER_URL, {
-      headers: {
-        "User-Agent": "2PUC-Official-Tracker/1.0 (+https://2ndpuc.in)",
-        Accept: "text/html,application/xhtml+xml",
-      },
-      signal: AbortSignal.timeout(10_000),
-    });
-
-    if (!response.ok) {
-      throw new Error(`KSEAB returned HTTP ${response.status}`);
-    }
-
-    const html = await response.text();
-    const { recentUpdates, latestKnownUpdate } = parseKseabStudentCornerHtml(html);
-
-    const payload: KseabUpdatesResponse = {
-      sourceName: "KSEAB Official Student Corner",
-      sourceUrl: KSEAB_STUDENT_CORNER_URL,
-      checkedAt: new Date(nowMs).toISOString(),
-      windowDays: WINDOW_DAYS,
-      recentUpdates,
-      latestKnownUpdate,
-    };
-
-    cachedPayload = payload;
-    cachedAtMs = nowMs;
-    return payload;
+    const html = await fetchKseabHtmlWithRetry();
+    return await saveKseabSnapshotFromHtml(html);
   } catch (err: any) {
     if (cachedPayload) {
       return {
-        ...cachedPayload,
+        ...recomputeWindowFlags(cachedPayload),
         fetchError: err?.message || "Unable to reach KSEAB server right now",
       };
     }

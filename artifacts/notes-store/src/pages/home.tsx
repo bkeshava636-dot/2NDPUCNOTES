@@ -297,6 +297,9 @@ export default function Home() {
           </section>
         )}
 
+        {/* ── Official KSEAB 2nd PUC News & Updates (Above Subjects) ── */}
+        {!submitted && <PucUpdatesFeed />}
+
         {/* ── 2. Subjects ── */}
         {!submitted && (
           <section id="browse-by-subject" className="space-y-6 scroll-mt-20">
@@ -480,9 +483,6 @@ export default function Home() {
             </div>
           </section>
         )}
-
-        {/* ── Official KSEAB 2nd PUC News & Updates (Last 30 Days) ── */}
-        {!submitted && <PucUpdatesFeed />}
 
         {/* ── Featured Resources ── */}
         {!submitted && Array.isArray(featuredCards) && featuredCards.length > 0 && (
