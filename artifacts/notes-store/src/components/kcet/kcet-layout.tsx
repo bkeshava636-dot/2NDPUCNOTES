@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { ModeTogglePill } from "@/components/mode-toggle-pill";
+import { PwaInstallButton } from "@/components/pwa-install-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { KcetFooter } from "@/components/kcet/kcet-footer";
 import { TELEGRAM_LINK } from "@/lib/site-config";
@@ -113,6 +114,8 @@ export function KcetLayout({ children }: { children: ReactNode }) {
             </Link>
 
             <ThemeToggle />
+
+            <PwaInstallButton variant="kcet" />
 
             <a
               href={TELEGRAM_LINK}

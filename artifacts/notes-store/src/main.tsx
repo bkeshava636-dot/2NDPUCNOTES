@@ -14,3 +14,11 @@ setBaseUrl(import.meta.env.VITE_API_URL);
 setAdminTokenGetter(() => getAdminToken());
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // Non-fatal: app continues working normally without service worker
+    });
+  });
+}

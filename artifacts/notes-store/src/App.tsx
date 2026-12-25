@@ -206,6 +206,8 @@ import { AppModeProvider, useAppMode } from "@/lib/app-mode-context";
 import { ModeTransitionOverlay } from "@/components/mode-transition-overlay";
 import { AdSenseController } from "@/components/adsense-controller";
 import { AiAssistantWidget } from "@/components/ai/ai-assistant-widget";
+import { PwaInstallProvider } from "@/lib/pwa-install-context";
+import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
 
 function App() {
   return (
@@ -217,10 +219,13 @@ function App() {
               <ApiWakeUpGate>
                 <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
                   <AppModeProvider>
-                    <AdSenseController />
-                    <Router />
-                    <AiAssistantWidget />
-                    <ModeTransitionOverlay />
+                    <PwaInstallProvider>
+                      <AdSenseController />
+                      <Router />
+                      <AiAssistantWidget />
+                      <PwaInstallPrompt />
+                      <ModeTransitionOverlay />
+                    </PwaInstallProvider>
                   </AppModeProvider>
                 </WouterRouter>
                 <Toaster />

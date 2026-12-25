@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BrandLogo } from "@/components/brand-logo";
+import { PwaInstallButton } from "@/components/pwa-install-button";
 import { ModeTogglePill } from "@/components/mode-toggle-pill";
 import { FloatingFeedback } from "@/components/floating-feedback";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -72,7 +73,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
             <Link
               href="/"
-              className="flex items-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/40 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90 shrink-0"
+              className="hidden sm:flex items-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/40 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90 shrink-0"
               aria-label="2PUC Home"
             >
               <BrandLogo size="md" />
@@ -154,6 +155,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
             {/* Theme Toggle (Header Desktop/Mobile) */}
             <ThemeToggle />
+
+            {/* PWA Install Button (hidden when already installed) */}
+            <PwaInstallButton variant="puc" />
 
             {/* Telegram Link (Mobile & Desktop; moved into tablet menu at sm-md) */}
             <a
